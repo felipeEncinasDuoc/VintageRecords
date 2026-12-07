@@ -1,8 +1,13 @@
 package org.example.vintagerecords.controller;
 
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import org.example.vintagerecords.dao.Dao;
 import org.example.vintagerecords.model.Media;
+
+import java.sql.SQLException;
 
 public class Controller {
     @FXML
@@ -12,7 +17,11 @@ public class Controller {
     @FXML
     private Button btnAgregar;
     @FXML
-    private ComboBox<String> cbTipo,cbEstado;
+    private ComboBox<String> cbTipo;
+    @FXML
+    private ComboBox<String> cbEstado;
+    @FXML
+    private Button btnAvanzarEstado;
     @FXML
     private CheckBox chkEmpaque,chkMultijugador;
     @FXML
@@ -29,5 +38,120 @@ public class Controller {
     private TableColumn<Media,Integer> clPrecioVenta;
     @FXML
     private TableColumn<Media,String> clEstado;
+    @FXML
+    private Label lblGanancia, lblGananciaProyectada;
 
+    boolean editando=false;
+    Media registroEnEdicion;
+
+    Dao dao= new Dao();
+
+    @FXML public void initialize(){
+        cbTipo.getItems().addAll("Pelicula","Videojuego");
+        poblarEstados();
+        bloquearCampos();
+    }
+
+    @FXML
+    public void poblarEstados(){
+        if (!editando){
+            cbEstado.getItems().setAll("Encargado","Recibido","En restauracion","En venta","Vendido");
+        }
+    }
+
+    @FXML
+    public void cambiarTipo() {
+        bloquearCampos();
+    }
+
+    public void limpiarCampos(){
+        txtDuracion.clear();
+        txtDirector.clear();
+        txtPlataforma.clear();
+        txtAnno.clear();
+        txtPrecioCosto.clear();
+        txtTitulo.clear();
+        chkMultijugador.setSelected(false);
+        chkEmpaque.setSelected(false);
+    }
+
+    @FXML
+    public void cargarTabla(){
+        try{
+            tblTablaInventario.setItems(FXCollections.observableArrayList(dao.listarTodo()));
+        } catch (SQLException e) {
+            System.out.println("Error de carga SQL");
+            //convertir en mensaje lbl
+        }
+
+    }
+
+    @FXML
+    public void calcularTotal(){
+        double totalProyectado=0;
+        double total=0;
+        for (Media entry:tblTablaInventario.getItems()){
+            //totalProyectado+=entry.getPrecioVenta();
+            //if entry.getEstado.equalsIgnoreCase("Vendido"){
+                //total+=entry.getPrecioVenta();
+            //}
+            //quitar comentarios cuando se implemente modelo
+        }
+        lblGananciaProyectada.setText(String.valueOf(totalProyectado));
+        lblGananciaProyectada.setText(String.valueOf(total));
+    }
+
+    @FXML
+    public void bloquearCampos(){
+        boolean peliculaSeleccionada="Pelicula".equals(cbTipo.getValue());
+        boolean juegoSeleccionado="Videojuego".equals(cbTipo.getValue());
+            txtPlataforma.setDisable(!juegoSeleccionado);
+            chkMultijugador.setDisable(!juegoSeleccionado);
+            txtDirector.setDisable(!peliculaSeleccionada);
+            txtDuracion.setDisable(!peliculaSeleccionada);
+        cbEstado.setDisable(editando);
+    }
+
+    public void agregar(){
+        if(editando){
+            btnAgregar.setText("Actualizar");
+        }else{
+            btnAgregar.setText("Agregar");
+        }
+        //dao.instertar();
+        editando=false;
+        cargarTabla();
+        calcularTotal();
+        poblarEstados();
+        //insertar media diferida por if de tipo, usando constructor como argumento
+        //incluir validaciones
+        System.out.println("TEST: insertado");
+        limpiarCampos();
+    }
+
+    @FXML
+    public void editar(){
+        Media seleccionado=tblTablaInventario.getSelectionModel().getSelectedItem();
+        if (seleccionado!=null){
+            editando=true;
+            registroEnEdicion=seleccionado;
+        }
+        cbEstado.getItems().clear();
+
+        //el siguiente snippet ajusta las opciones de estado de manera que
+        //siempre sea progresiva. Quitar comentarios cuando se implemente getter
+        //setear textfields a atributos
+        //if (editando.getEstado().equalsIgnoreCase("Encargado"){
+        //    poblarEstados();
+        //}
+        //else if(editando.getEstado().equalsIgnoreCase("Recibido")){
+        //    cbEstado.getItems().setAll("Recibido","En restauracion","En venta","Vendido");
+        //}else if (editando.getEstado().equalsIgnoreCase("En restauracion")){
+        //    cbEstado.getItems().setAll("En restauracion","En venta","Vendido");
+        //}else if(editando.getEstado().equalsIgnoreCase("En venta")){
+        //    cbEstado.getItems().setAll("En venta","Vendido");
+        //} else if(editando.getEstado().equalsIgnoreCase("Vendido")){
+        //    cbEstado.getItems().setAll("Vendido");
+        //}
+    }
 }
