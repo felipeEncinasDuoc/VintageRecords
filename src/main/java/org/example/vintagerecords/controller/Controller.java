@@ -8,7 +8,7 @@ public class Controller {
     private Label welcomeText;
     //felipe debe hacer controller
     @FXML
-    protected void onHelloButtonClick() {
+    public void onHelloButtonClick() {
         welcomeText.setText("Welcome to JavaFX Application!");
     }
 }
