@@ -13,7 +13,7 @@
 
 <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="520.0" prefWidth="920.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.vintagerecords.controller.Controller">
    <children>
-      <TableView fx:id="tblTablaInventario" layoutX="385.0" layoutY="78.0" prefHeight="328.0" prefWidth="507.0">
+      <TableView fx:id="tblTablaInventario" layoutX="388.0" layoutY="104.0" prefHeight="328.0" prefWidth="507.0">
         <columns>
           <TableColumn fx:id="clId" prefWidth="36.0" text="ID" />
           <TableColumn fx:id="clTitulo" prefWidth="86.4000244140625" text="Titulo" />
@@ -24,7 +24,7 @@
             <TableColumn fx:id="clEstado" prefWidth="79.20006103515624" text="Estado" />
         </columns>
       </TableView>
-      <Label layoutX="25.0" layoutY="14.0" prefHeight="52.0" prefWidth="662.0" text="Vintage Records - Administrador de inventario">
+      <Label layoutX="15.0" layoutY="14.0" prefHeight="52.0" prefWidth="544.0" text="Vintage Records - Administrador de inventario">
          <font>
             <Font name="System Bold" size="24.0" />
          </font>
@@ -41,22 +41,28 @@
       <ComboBox fx:id="cbTipo" layoutX="191.0" layoutY="132.0" onAction="#cambiarTipo" prefWidth="150.0" promptText="Tipo de Media" />
       <Separator layoutX="4.0" layoutY="277.0" prefHeight="18.0" prefWidth="342.0" />
       <Label layoutX="26.0" layoutY="295.0" text="Plataforma" />
-      <CheckBox fx:id="chkMultijugador" layoutX="209.0" layoutY="295.0" mnemonicParsing="false" text="Posee multijugador" />
+      <CheckBox fx:id="chkMultijugador" layoutX="203.0" layoutY="320.0" mnemonicParsing="false" text="Posee multijugador" />
       <Label layoutX="26.0" layoutY="359.0" text="Director" />
       <Label layoutX="192.0" layoutY="359.0" text="Duracion (minutos)" />
       <TextField fx:id="txtPlataforma" layoutX="26.0" layoutY="316.0" promptText="ej: Super Nintendo" />
       <TextField fx:id="txtDirector" layoutX="25.0" layoutY="389.0" promptText="Nombre del director" />
       <TextField fx:id="txtDuracion" layoutX="191.0" layoutY="389.0" promptText="ej: 124" />
       <Button fx:id="btnAgregar" layoutX="31.0" layoutY="439.0" mnemonicParsing="false" onAction="#agregar" text="Agregar" />
-      <Button layoutX="385.0" layoutY="439.0" mnemonicParsing="false" text="Editar seleccionado" />
-      <Button layoutX="532.0" layoutY="439.0" mnemonicParsing="false" text="Eliminar" />
+      <Button layoutX="385.0" layoutY="439.0" mnemonicParsing="false" onAction="#editar" text="Editar seleccionado" />
+      <Button fx:id="btnEliminar" layoutX="532.0" layoutY="439.0" mnemonicParsing="false" onAction="#eliminar" text="Eliminar" />
       <Separator layoutY="350.0" prefHeight="2.0" prefWidth="375.0" />
       <Label layoutX="190.0" layoutY="224.0" text="Estado:" />
       <ComboBox fx:id="cbEstado" layoutX="190.0" layoutY="246.0" prefWidth="150.0" promptText="Estado Inicial" />
       <Label fx:id="lblMensaje" layoutX="34.0" layoutY="480.0" />
-      <Label layoutX="763.0" layoutY="422.0" text="Ganancia:" />
-      <Label layoutX="701.0" layoutY="443.0" text="Ganancia  Proyectada" />
-      <Label fx:id="lblGanancia" layoutX="839.0" layoutY="422.0" text="0" />
-      <Label fx:id="lblGananciaProyectada" layoutX="839.0" layoutY="443.0" text="0" />
+      <Label layoutX="763.0" layoutY="443.0" text="Ganancia:" />
+      <Label layoutX="706.0" layoutY="465.0" text="Ganancia  Proyectada" />
+      <Label fx:id="lblGanancia" layoutX="835.0" layoutY="443.0" text="0" />
+      <Label fx:id="lblGananciaProyectada" layoutX="836.0" layoutY="465.0" text="0" />
+      <TextField fx:id="txtBusqueda" layoutX="580.0" layoutY="40.0" promptText="ej: titulo, 2, director" />
+      <ComboBox fx:id="cbFiltros" layoutX="740.0" layoutY="40.0" prefWidth="150.0" />
+      <Label layoutX="580.0" layoutY="14.0" text="Buscar por palabra o ID" />
+      <Label layoutX="740.0" layoutY="14.0" text="Filtro" />
+      <Button fx:id="btnBuscar" layoutX="580.0" layoutY="74.0" mnemonicParsing="false" onAction="#buscar" text="Buscar" />
+      <Button fx:id="btnLimpiarFiltros" layoutX="643.0" layoutY="74.0" mnemonicParsing="false" onAction="#limpiarFiltros" text="Limpiar Filtros" />
    </children>
 </AnchorPane>

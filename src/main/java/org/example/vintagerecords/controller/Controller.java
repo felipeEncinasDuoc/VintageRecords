@@ -8,6 +8,7 @@ import org.example.vintagerecords.dao.Dao;
 import org.example.vintagerecords.model.Media;
 
 import java.sql.SQLException;
+import java.util.Objects;
 
 public class Controller {
     @FXML
@@ -40,14 +41,21 @@ public class Controller {
     private TableColumn<Media,String> clEstado;
     @FXML
     private Label lblGanancia, lblGananciaProyectada;
+    @FXML
+    private ComboBox<String> cbFiltros;
+    @FXML
+    private TextField txtBusqueda;
+
 
     boolean editando=false;
     Media registroEnEdicion;
+    ObservableList<Media> listaFiltrada=FXCollections.observableArrayList();
 
     Dao dao= new Dao();
 
     @FXML public void initialize(){
         cbTipo.getItems().addAll("Pelicula","Videojuego");
+        cbFiltros.getItems().setAll("<Cualquiera>","Peilcula","Videojuego");
         poblarEstados();
         bloquearCampos();
     }
@@ -98,7 +106,7 @@ public class Controller {
             //quitar comentarios cuando se implemente modelo
         }
         lblGananciaProyectada.setText(String.valueOf(totalProyectado));
-        lblGananciaProyectada.setText(String.valueOf(total));
+        lblGanancia.setText(String.valueOf(total));
     }
 
     @FXML
@@ -154,4 +162,51 @@ public class Controller {
         //    cbEstado.getItems().setAll("Vendido");
         //}
     }
+
+    @FXML
+    public void eliminar(){
+        Media target=tblTablaInventario.getSelectionModel().getSelectedItem();
+        //dao.eliminar(target.getId());
+    }
+
+    @FXML
+    public void buscar(){
+        if (cbFiltros.getValue().equals("<Cualquiera>") && txtBusqueda.getText().isBlank()){
+            return;//saltamos al funcion si no hay parametro de busqueda
+        }
+        listaFiltrada.clear();
+        String keyword=txtBusqueda.getText();
+        Integer targetId; //integer para permitir null
+        try {
+            targetId= Integer.parseInt(txtBusqueda.getText());
+        } catch (NumberFormatException e) {
+            targetId=null;
+            //si lo ingresado no es numerico, se deja null
+        }
+        for (Media entry: tblTablaInventario.getItems()){
+            if (!cbFiltros.getValue().equals("<Cualquiera>")
+                && !entry.getClass().getSimpleName().equals(cbFiltros.getValue())){
+                //filtro no en cualquiera y item no corresponde=descartar y pasar a siguiente entry
+                continue;
+            } else if (!keyword.isBlank()&&true)
+                //placeholder:comprar cada atributo string con keyword cuando hayan getters. Ignorecase!
+                {
+                listaFiltrada.add(entry);
+                continue;
+            }else if(targetId!=null && true ){//true es placeholder, comparar id cuando haya getter
+                listaFiltrada.add(entry);
+            }
+        }
+        tblTablaInventario.getItems().setAll(listaFiltrada);
+        tblTablaInventario.sort();
+    }
+
+    @FXML
+    private void limpiarFiltros(){
+        listaFiltrada.clear();
+        txtBusqueda.clear();
+        cbFiltros.getSelectionModel().selectFirst();
+        cargarTabla();
+    }
+
 }
