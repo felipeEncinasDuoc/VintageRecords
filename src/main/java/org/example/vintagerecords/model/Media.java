@@ -101,6 +101,10 @@ public abstract class Media implements Valorizable {
         this.estado = estado;
     }
 
+    public int getPrecioVenta() {
+        return (int) calcularPrecioVenta();
+    }
+
     protected static String validarTexto(String texto, String nombreCampo) throws ValidacionException {
         if (texto == null || texto.trim().isEmpty()) {
             throw new ValidacionException("El " + nombreCampo + " no puede estar vacío");
