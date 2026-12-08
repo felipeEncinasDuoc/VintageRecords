@@ -50,12 +50,13 @@ public class Controller {
     boolean editando=false;
     Media registroEnEdicion;
     ObservableList<Media> listaFiltrada=FXCollections.observableArrayList();
+    ObservableList<Media> listaMaestra=FXCollections.observableArrayList();
 
     Dao dao= new Dao();
 
     @FXML public void initialize(){
         cbTipo.getItems().addAll("Pelicula","Videojuego");
-        cbFiltros.getItems().setAll("<Cualquiera>","Peilcula","Videojuego");
+        cbFiltros.getItems().setAll("<Cualquiera>","Pelicula","Videojuego");
         poblarEstados();
         bloquearCampos();
     }
@@ -85,8 +86,11 @@ public class Controller {
 
     @FXML
     public void cargarTabla(){
+        listaMaestra.clear();
+        listaFiltrada.clear();
         try{
-            tblTablaInventario.setItems(FXCollections.observableArrayList(dao.listarTodo()));
+            listaMaestra.setAll(dao.listarTodo());
+            tblTablaInventario.getItems().setAll(listaMaestra);
         } catch (SQLException e) {
             System.out.println("Error de carga SQL");
             //convertir en mensaje lbl
@@ -143,8 +147,9 @@ public class Controller {
         if (seleccionado!=null){
             editando=true;
             registroEnEdicion=seleccionado;
+            cbEstado.getItems().clear();
         }
-        cbEstado.getItems().clear();
+
 
         //el siguiente snippet ajusta las opciones de estado de manera que
         //siempre sea progresiva. Quitar comentarios cuando se implemente getter
@@ -174,16 +179,17 @@ public class Controller {
         if (cbFiltros.getValue().equals("<Cualquiera>") && txtBusqueda.getText().isBlank()){
             return;//saltamos al funcion si no hay parametro de busqueda
         }
+
         listaFiltrada.clear();
         String keyword=txtBusqueda.getText();
         Integer targetId; //integer para permitir null
         try {
-            targetId= Integer.parseInt(txtBusqueda.getText());
+            targetId= Integer.parseInt(txtBusqueda.getText().trim());
         } catch (NumberFormatException e) {
             targetId=null;
             //si lo ingresado no es numerico, se deja null
         }
-        for (Media entry: tblTablaInventario.getItems()){
+        for (Media entry: listaMaestra){
             if (!cbFiltros.getValue().equals("<Cualquiera>")
                 && !entry.getClass().getSimpleName().equals(cbFiltros.getValue())){
                 //filtro no en cualquiera y item no corresponde=descartar y pasar a siguiente entry
@@ -194,6 +200,8 @@ public class Controller {
                 listaFiltrada.add(entry);
                 continue;
             }else if(targetId!=null && true ){//true es placeholder, comparar id cuando haya getter
+                listaFiltrada.add(entry);
+            }else if(keyword.isBlank()){
                 listaFiltrada.add(entry);
             }
         }
