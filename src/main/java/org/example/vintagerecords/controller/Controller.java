@@ -4,11 +4,11 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import org.example.vintagerecords.dao.Dao;
+import org.example.vintagerecords.dao.MediaDao;
+import org.example.vintagerecords.dao.PersistenciaException;
 import org.example.vintagerecords.model.Media;
 
 import java.sql.SQLException;
-import java.util.Objects;
 
 public class Controller {
     @FXML
@@ -52,11 +52,12 @@ public class Controller {
     ObservableList<Media> listaFiltrada=FXCollections.observableArrayList();
     ObservableList<Media> listaMaestra=FXCollections.observableArrayList();
 
-    Dao dao= new Dao();
+    MediaDao dao= new MediaDao();
 
     @FXML public void initialize(){
         cbTipo.getItems().addAll("Pelicula","Videojuego");
         cbFiltros.getItems().setAll("<Cualquiera>","Pelicula","Videojuego");
+        cbEstado.setDisable(!editando);
         poblarEstados();
         bloquearCampos();
     }
@@ -89,9 +90,9 @@ public class Controller {
         listaMaestra.clear();
         listaFiltrada.clear();
         try{
-            listaMaestra.setAll(dao.listarTodo());
+            listaMaestra.setAll(dao.listarTodos());
             tblTablaInventario.getItems().setAll(listaMaestra);
-        } catch (SQLException e) {
+        } catch (PersistenciaException e) {
             System.out.println("Error de carga SQL");
             //convertir en mensaje lbl
         }
@@ -176,7 +177,7 @@ public class Controller {
 
     @FXML
     public void buscar(){
-        if (cbFiltros.getValue().equals("<Cualquiera>") && txtBusqueda.getText().isBlank()){
+        if (cbFiltros.getValue()!=null && cbFiltros.getValue().equals("<Cualquiera>") && txtBusqueda.getText().isBlank()){
             return;//saltamos al funcion si no hay parametro de busqueda
         }
 
