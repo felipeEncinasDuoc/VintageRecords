@@ -3,9 +3,6 @@ DROP DATABASE IF EXISTS vintage_records;
 CREATE DATABASE vintage_records CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE vintage_records;
 
-create database vintage_records;
-	use vintage_records;
-
 
 CREATE TABLE tipo_media (
                             id_tipo INT NOT NULL PRIMARY KEY,
@@ -33,7 +30,7 @@ CREATE TABLE media (
                        CONSTRAINT ck_estado CHECK (estado IN ("Encargado","Recibido","En restauración","En venta","Vendido"
                            ))
 ) auto_increment=10000;
-ALTER TABLE media add constraint fk_id_tipo foreign key(ID_TIPO)references TIPO_MEDIA(id_tipo);
+ALTER TABLE media add constraint fk_id_tipo FOREIGN KEY (id_tipo) REFERENCES tipo_media(id_tipo);
 
 
 
