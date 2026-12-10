@@ -1,3 +1,7 @@
+SET NAMES utf8mb4;
+DROP DATABASE IF EXISTS vintage_records;
+CREATE DATABASE vintage_records CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE vintage_records;
 
 create database vintage_records;
 	use vintage_records;
