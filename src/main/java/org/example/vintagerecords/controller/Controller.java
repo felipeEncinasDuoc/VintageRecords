@@ -6,7 +6,9 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import org.example.vintagerecords.dao.MediaDao;
 import org.example.vintagerecords.dao.PersistenciaException;
+import org.example.vintagerecords.model.Juego;
 import org.example.vintagerecords.model.Media;
+import org.example.vintagerecords.model.Pelicula;
 
 import java.sql.SQLException;
 
@@ -103,16 +105,15 @@ public class Controller {
     public void calcularTotal(){
         double totalProyectado=0;
         double total=0;
-        for (Media entry:tblTablaInventario.getItems()){
-            //totalProyectado+=entry.getPrecioVenta();
-            //if entry.getEstado.equalsIgnoreCase("Vendido"){
-                //total+=entry.getPrecioVenta();
-            //}
-            //quitar comentarios cuando se implemente modelo
+        for (Media entry:listaMaestra){
+            totalProyectado+=entry.getPrecioVenta();
+            if (entry.getEstado().equalsIgnoreCase("Vendido")){
+                total+=entry.getPrecioVenta();
+            }
         }
         lblGananciaProyectada.setText(String.valueOf(totalProyectado));
         lblGanancia.setText(String.valueOf(total));
-    }
+    };
 
     @FXML
     public void bloquearCampos(){
@@ -123,7 +124,7 @@ public class Controller {
             txtDirector.setDisable(!peliculaSeleccionada);
             txtDuracion.setDisable(!peliculaSeleccionada);
         cbEstado.setDisable(editando);
-    }
+    };
 
     public void agregar(){
         if(editando){
@@ -155,18 +156,18 @@ public class Controller {
         //el siguiente snippet ajusta las opciones de estado de manera que
         //siempre sea progresiva. Quitar comentarios cuando se implemente getter
         //setear textfields a atributos
-        //if (editando.getEstado().equalsIgnoreCase("Encargado"){
-        //    poblarEstados();
-        //}
-        //else if(editando.getEstado().equalsIgnoreCase("Recibido")){
-        //    cbEstado.getItems().setAll("Recibido","En restauracion","En venta","Vendido");
-        //}else if (editando.getEstado().equalsIgnoreCase("En restauracion")){
-        //    cbEstado.getItems().setAll("En restauracion","En venta","Vendido");
-        //}else if(editando.getEstado().equalsIgnoreCase("En venta")){
-        //    cbEstado.getItems().setAll("En venta","Vendido");
-        //} else if(editando.getEstado().equalsIgnoreCase("Vendido")){
-        //    cbEstado.getItems().setAll("Vendido");
-        //}
+        if (registroEnEdicion.getEstado().equalsIgnoreCase("Encargado")){
+            poblarEstados();
+        }
+        else if(registroEnEdicion.getEstado().equalsIgnoreCase("Recibido")){
+            cbEstado.getItems().setAll("Recibido","En restauracion","En venta","Vendido");
+        }else if (registroEnEdicion.getEstado().equalsIgnoreCase("En restauracion")){
+            cbEstado.getItems().setAll("En restauracion","En venta","Vendido");
+        }else if(registroEnEdicion.getEstado().equalsIgnoreCase("En venta")){
+            cbEstado.getItems().setAll("En venta","Vendido");
+        } else if(registroEnEdicion.getEstado().equalsIgnoreCase("Vendido")){
+            cbEstado.getItems().setAll("Vendido");
+        }
     }
 
     @FXML
@@ -176,33 +177,40 @@ public class Controller {
     }
 
     @FXML
-    public void buscar(){
-        if (cbFiltros.getValue()!=null && cbFiltros.getValue().equals("<Cualquiera>") && txtBusqueda.getText().isBlank()){
+    public void buscar() {
+        if (cbFiltros.getValue() != null && cbFiltros.getValue().equals("<Cualquiera>")
+                && (txtBusqueda.getText().isBlank()) || txtBusqueda.getText()==null) {
             return;//saltamos al funcion si no hay parametro de busqueda
         }
+        cargarTabla();
+        listaFiltrada.clear(); //refresh
 
-        listaFiltrada.clear();
-        String keyword=txtBusqueda.getText();
+        String keyword = txtBusqueda.getText(); //preparamos parametros de busqueda
+        if (keyword != null) {
+            keyword = keyword.toLowerCase();
+        }
         Integer targetId; //integer para permitir null
         try {
-            targetId= Integer.parseInt(txtBusqueda.getText().trim());
+            targetId = Integer.parseInt(txtBusqueda.getText().trim());
         } catch (NumberFormatException e) {
-            targetId=null;
+            targetId = null;
             //si lo ingresado no es numerico, se deja null
         }
-        for (Media entry: listaMaestra){
+
+        for (Media entry: listaMaestra){ //iteramos en listaMaestra recien refrescada para poblar listaFiltrada
             if (!cbFiltros.getValue().equals("<Cualquiera>")
                 && !entry.getClass().getSimpleName().equals(cbFiltros.getValue())){
-                //filtro no en cualquiera y item no corresponde=descartar y pasar a siguiente entry
-                continue;
-            } else if (!keyword.isBlank()&&true)
-                //placeholder:comprar cada atributo string con keyword cuando hayan getters. Ignorecase!
+
+            }else if(keyword!=null && keyword.isBlank()){
+                listaFiltrada.add(entry); //si paso filtro y no hay keyword, pasa
+            }else if ((keyword!=null || !keyword.isBlank()) && //keyword existe
+                    (entry.getTitulo().toLowerCase().contentEquals(keyword) //titulo
+                    || (entry instanceof Pelicula && ((Pelicula) entry).getDirector().contentEquals(keyword)) //director
+                    || (entry instanceof Juego && ((Juego) entry).getPlataforma().toLowerCase().contentEquals(keyword)) //Plataforma
+                    ))
                 {
                 listaFiltrada.add(entry);
-                continue;
-            }else if(targetId!=null && true ){//true es placeholder, comparar id cuando haya getter
-                listaFiltrada.add(entry);
-            }else if(keyword.isBlank()){
+            }else if(targetId!=null && targetId==entry.getId()){//true es placeholder, comparar id cuando haya getter
                 listaFiltrada.add(entry);
             }
         }

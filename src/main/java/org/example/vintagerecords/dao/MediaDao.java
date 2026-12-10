@@ -102,7 +102,7 @@ public class MediaDao implements MetodosDao {
         ps.setInt(2, media.getAnio());
         ps.setBoolean(3, media.isCajaOriginal());
         ps.setInt(4, media.getPrecioCosto());
-        ps.setString(5, media.getEstado().name());
+        ps.setString(5, media.getEstado());
         ps.setInt(6, media.getIdTipo());
 
         if (media instanceof Pelicula) {

@@ -90,8 +90,8 @@ public abstract class Media implements Valorizable {
         this.precioCosto = precioCosto;
     }
 
-    public Estado getEstado() {
-        return estado;
+    public String getEstado() {
+        return estado.toString();
     }
 
     public void setEstado(Estado estado) throws ValidacionException {
