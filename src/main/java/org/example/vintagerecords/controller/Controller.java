@@ -1,20 +1,19 @@
 package org.example.vintagerecords.controller;
 
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
 import org.example.vintagerecords.dao.MediaDao;
 import org.example.vintagerecords.dao.PersistenciaException;
-import org.example.vintagerecords.model.Juego;
-import org.example.vintagerecords.model.Media;
-import org.example.vintagerecords.model.Pelicula;
-
-import java.sql.SQLException;
+import org.example.vintagerecords.model.*;
 
 public class Controller {
     @FXML
-    private TextField txtTitulo,txtAnno,txtPrecioCosto,txtPlataforma,txtDirector,txtDuracion;
+    private TextField txtTitulo,txtAnno,txtPrecioCosto,txtDirector,txtDuracion;
     @FXML
     private TableView<Media> tblTablaInventario;
     @FXML
@@ -23,6 +22,8 @@ public class Controller {
     private ComboBox<String> cbTipo;
     @FXML
     private ComboBox<String> cbEstado;
+    @FXML
+    private ComboBox<String> cbPlataforma;
     @FXML
     private Button btnAvanzarEstado;
     @FXML
@@ -47,9 +48,14 @@ public class Controller {
     private ComboBox<String> cbFiltros;
     @FXML
     private TextField txtBusqueda;
+    @FXML
+    private Label lblMensaje;
+    @FXML
+    private Button btnEditar;
 
 
     boolean editando=false;
+    boolean buscando=false;
     Media registroEnEdicion;
     ObservableList<Media> listaFiltrada=FXCollections.observableArrayList();
     ObservableList<Media> listaMaestra=FXCollections.observableArrayList();
@@ -57,18 +63,68 @@ public class Controller {
     MediaDao dao= new MediaDao();
 
     @FXML public void initialize(){
-        cbTipo.getItems().addAll("Pelicula","Videojuego");
-        cbFiltros.getItems().setAll("<Cualquiera>","Pelicula","Videojuego");
-        cbEstado.setDisable(!editando);
+        cbTipo.getItems().addAll("Película","Juego");
+        cbFiltros.getItems().setAll("<Cualquiera>","Película","Juego");
+        cbPlataforma.getItems().setAll(new Juego().getPlataformasDisponibles());
+        clId.setCellValueFactory(new PropertyValueFactory<>("id"));
+        clTitulo.setCellValueFactory(new PropertyValueFactory<>("titulo"));
+        clAnno.setCellValueFactory(new PropertyValueFactory<>("anio"));
+        clPrecioCosto.setCellValueFactory(new PropertyValueFactory<>("precioCosto"));
+        clTipo.setCellValueFactory(dato -> new SimpleStringProperty(dato.getValue().getTipo()));
+        clPrecioVenta.setCellValueFactory(dato -> new SimpleObjectProperty<>(dato.getValue().getPrecioVenta()));
+        clEstado.setCellValueFactory(dato -> new SimpleObjectProperty<>(dato.getValue().getEstado()));
+        cargarTabla();
+        aplicarEstilos();
         poblarEstados();
+        limpiarCampos();
         bloquearCampos();
+
     }
 
     @FXML
+    public void aplicarEstilos(){
+        clEstado.setCellFactory(columna -> new TableCell<>() {
+            @Override
+            protected void updateItem(String estado, boolean vacio) {
+                super.updateItem(estado, vacio);
+
+                if (vacio || estado == null) {
+                    setText(null);
+                    setStyle("");
+                } else {
+                    setText(estado);
+
+                    switch (estado) {
+                        case "Encargado":
+                            setStyle("-fx-text-fill: #2980b9; -fx-font-weight: bold;");
+                            break;
+                        case "Recibido":
+                            setStyle("-fx-text-fill: #8e44ad; -fx-font-weight: bold;");
+                            break;
+                        case "En restauración":
+                            setStyle("-fx-text-fill: #d35400; -fx-font-weight: bold;");
+                            break;
+                        case "En venta":
+                            setStyle("-fx-text-fill: #27ae60; -fx-font-weight: bold;");
+                            break;
+                        case "Vendido":
+                            setStyle("-fx-text-fill: #7f8c8d;");
+                            break;
+                        default:
+                            setStyle("");
+                            break;
+                    }
+                }
+            }
+        });
+    }
+
+
+    @FXML
     public void poblarEstados(){
-        if (!editando){
-            cbEstado.getItems().setAll("Encargado","Recibido","En restauracion","En venta","Vendido");
-        }
+
+        cbEstado.getItems().setAll("Encargado","Recibido","En restauración","En venta","Vendido");
+
     }
 
     @FXML
@@ -79,12 +135,14 @@ public class Controller {
     public void limpiarCampos(){
         txtDuracion.clear();
         txtDirector.clear();
-        txtPlataforma.clear();
+        cbPlataforma.getSelectionModel().select("Otro");
         txtAnno.clear();
         txtPrecioCosto.clear();
         txtTitulo.clear();
         chkMultijugador.setSelected(false);
         chkEmpaque.setSelected(false);
+        cbTipo.getSelectionModel().selectFirst();
+        cbEstado.getSelectionModel().selectFirst();
     }
 
     @FXML
@@ -94,11 +152,13 @@ public class Controller {
         try{
             listaMaestra.setAll(dao.listarTodos());
             tblTablaInventario.getItems().setAll(listaMaestra);
+
         } catch (PersistenciaException e) {
-            System.out.println("Error de carga SQL");
+            mensaje("Error de carga SQL en cargartabla",true);
+            System.out.println("Error de carga SQL en cargartabla");
             //convertir en mensaje lbl
         }
-
+        calcularTotal();
     }
 
     @FXML
@@ -117,63 +177,168 @@ public class Controller {
 
     @FXML
     public void bloquearCampos(){
-        boolean peliculaSeleccionada="Pelicula".equals(cbTipo.getValue());
-        boolean juegoSeleccionado="Videojuego".equals(cbTipo.getValue());
-            txtPlataforma.setDisable(!juegoSeleccionado);
+        boolean peliculaSeleccionada="Película".equals(cbTipo.getValue());
+        boolean juegoSeleccionado="Juego".equals(cbTipo.getValue());
+            cbPlataforma.setDisable(!juegoSeleccionado);
             chkMultijugador.setDisable(!juegoSeleccionado);
             txtDirector.setDisable(!peliculaSeleccionada);
             txtDuracion.setDisable(!peliculaSeleccionada);
-        cbEstado.setDisable(editando);
     };
 
     public void agregar(){
-        if(editando){
-            btnAgregar.setText("Actualizar");
-        }else{
-            btnAgregar.setText("Agregar");
+        if (cbTipo.getValue()==null){
+            mensaje("Seleccione el tipo de item",true);
+            System.out.println("Seleccione el tipo de item");
+            return;
         }
-        //dao.instertar();
+        try {
+            if (cbTipo.getValue().equalsIgnoreCase("Película")){
+                if(!espacioDisponible("películas")){
+                    mensaje("No se puede agregar mas peliculas, excede maximo de 17 items sin vender",true);
+                    System.out.println("No se puede agregar mas peliculas, excede maximo de 17 items sin vender");
+                    return;
+                }
+            //como las validaciones ocurren en setter y son accesibles al designar clase hijo,
+            // se deben llamar a todos en cada if, incluyendo los atributos hereados comunes
+            Pelicula nuevoIngreso=new Pelicula();
+                nuevoIngreso.setTitulo(txtTitulo.getText());
+                nuevoIngreso.setAnio(Integer.parseInt(txtAnno.getText()));
+                nuevoIngreso.setCajaOriginal(chkEmpaque.isSelected());
+                nuevoIngreso.setPrecioCosto(Integer.parseInt(txtPrecioCosto.getText()));
+                nuevoIngreso.setDirector(txtDirector.getText());
+                nuevoIngreso.setDuracion(Integer.parseInt(txtDuracion.getText()));
+                nuevoIngreso.setEstado(Estado.fromString(cbEstado.getValue()));
+                if(cbEstado.getValue().equalsIgnoreCase("En Restauración")
+                    && !espacioDisponible("en restauración")){
+                    mensaje("No se pueden pasar mas items a restauración, excede maximo de 4 pendientes",true);
+                    System.out.println("No se pueden pasar mas items a restauración, excede maximo de 4 pendientes");
+                    return;
+                }
+                if (!editando){
+                    dao.insertar(nuevoIngreso);
+                    mensaje("Película: "+nuevoIngreso.getTitulo()+" agregada con exito.",false);
+                    System.out.println("Película: "+nuevoIngreso.getTitulo()+" agregada con exito.");
+                }else{
+
+                    nuevoIngreso.setId(registroEnEdicion.getId());
+                    dao.actualizar(nuevoIngreso);
+                    registroEnEdicion=null;
+                    btnEditar.setText("Editar");
+                    mensaje("Película: "+nuevoIngreso.getTitulo()+" actualizada con exito.",false);
+                    System.out.println("Pelicula: "+nuevoIngreso.getTitulo()+" actualizada con exito.");
+                }
+
+        }else if(cbTipo.getValue().equalsIgnoreCase("Juego")){
+                if(!espacioDisponible("juegos")){
+                    mensaje("No se puede agregar mas juegos, excede maximo de 9 items sin vender",true);
+                    System.out.println("No se puede agregar mas juegos, excede maximo de 9 items sin vender");
+                    return;
+                }
+                Juego nuevoIngreso=new Juego();
+                nuevoIngreso.setTitulo(txtTitulo.getText());
+                nuevoIngreso.setAnio(Integer.parseInt(txtAnno.getText()));
+                nuevoIngreso.setCajaOriginal(chkEmpaque.isSelected());
+                nuevoIngreso.setPrecioCosto(Integer.parseInt(txtPrecioCosto.getText()));
+                nuevoIngreso.setPlataforma(cbPlataforma.getValue());
+                nuevoIngreso.setMultijugador(chkMultijugador.isSelected());
+                nuevoIngreso.setEstado(Estado.fromString(cbEstado.getValue()));
+                if(cbEstado.getValue().equalsIgnoreCase("En Restauracion")
+                        && !espacioDisponible("en restauración")){
+                    mensaje("No se pueden pasar mas items a restauracion, excede maximo de 4 pendientes",true);
+                    System.out.println("No se pueden pasar mas items a restauracion, excede maximo de 4 pendientes");
+                    return;
+                }
+                if (!editando){
+                    dao.insertar(nuevoIngreso);
+                    mensaje("Juego: "+nuevoIngreso.getTitulo()+" agregado con exito.",false);
+                    System.out.println("Juego: "+nuevoIngreso.getTitulo()+" agregado con exito.");
+                }else{
+                    nuevoIngreso.setId(registroEnEdicion.getId());
+                    dao.actualizar(nuevoIngreso);
+                    registroEnEdicion=null;
+                    btnEditar.setText("Editar");
+                    mensaje("Juego: "+nuevoIngreso.getTitulo()+" actualizado con exito.",false);
+                    System.out.println("Juego: "+nuevoIngreso.getTitulo()+" actualizado con exito.");
+                }
+
+        }else{
+            mensaje("Tipo invalido",true);
+            System.out.println("Tipo invalido");
+            return;
+            }
+        } catch (ValidacionException|PersistenciaException|NumberFormatException e) {
+                mensaje(e.getMessage(),true);
+                System.out.println(e.getMessage());
+        }
         editando=false;
-        cargarTabla();
-        calcularTotal();
+        if (buscando){
+            buscar(); //restaura la busqueda
+        }else{
+            cargarTabla();
+        }
         poblarEstados();
-        //insertar media diferida por if de tipo, usando constructor como argumento
-        //incluir validaciones
-        System.out.println("TEST: insertado");
         limpiarCampos();
+        btnAgregar.setText("Agregar");
+
     }
 
     @FXML
     public void editar(){
-        Media seleccionado=tblTablaInventario.getSelectionModel().getSelectedItem();
-        if (seleccionado!=null){
-            editando=true;
-            registroEnEdicion=seleccionado;
-            cbEstado.getItems().clear();
+        if (editando){
+            cancelarEdicion();
+            return;
         }
+        registroEnEdicion=tblTablaInventario.getSelectionModel().getSelectedItem();
+        if (registroEnEdicion==null){
+            System.out.println("Seleccione primero un item de la tabla para editarlo");
+            return;
+        }
+        editando=true;
+        btnEditar.setText("Cancelar Edicion");
+        cbEstado.getItems().clear();
 
+        btnAgregar.setText("Actualizar");
 
-        //el siguiente snippet ajusta las opciones de estado de manera que
-        //siempre sea progresiva. Quitar comentarios cuando se implemente getter
-        //setear textfields a atributos
+        txtTitulo.setText(registroEnEdicion.getTitulo());
+        txtPrecioCosto.setText(String.valueOf(registroEnEdicion.getPrecioCosto()));
+        txtAnno.setText(String.valueOf(registroEnEdicion.getAnio()));
+        cbTipo.getSelectionModel().select(registroEnEdicion.getTipo());
+        if (registroEnEdicion instanceof Pelicula){
+            txtDirector.setText(((Pelicula) registroEnEdicion).getDirector());
+            txtDuracion.setText(String.valueOf(((Pelicula) registroEnEdicion).getDuracion()));
+        }else if(registroEnEdicion instanceof Juego){
+            cbPlataforma.getSelectionModel().select(((Juego) registroEnEdicion).getPlataforma());
+            chkMultijugador.setSelected(((Juego) registroEnEdicion).isMultijugador());
+        }
+        bloquearCampos();
         if (registroEnEdicion.getEstado().equalsIgnoreCase("Encargado")){
             poblarEstados();
         }
         else if(registroEnEdicion.getEstado().equalsIgnoreCase("Recibido")){
-            cbEstado.getItems().setAll("Recibido","En restauracion","En venta","Vendido");
-        }else if (registroEnEdicion.getEstado().equalsIgnoreCase("En restauracion")){
-            cbEstado.getItems().setAll("En restauracion","En venta","Vendido");
+            cbEstado.getItems().setAll("Recibido","En restauración","En venta","Vendido");
+        }else if (registroEnEdicion.getEstado().equalsIgnoreCase("En restauración")){
+            cbEstado.getItems().setAll("En restauración","En venta","Vendido");
         }else if(registroEnEdicion.getEstado().equalsIgnoreCase("En venta")){
             cbEstado.getItems().setAll("En venta","Vendido");
         } else if(registroEnEdicion.getEstado().equalsIgnoreCase("Vendido")){
             cbEstado.getItems().setAll("Vendido");
         }
+        cbEstado.getSelectionModel().selectFirst();
     }
 
     @FXML
     public void eliminar(){
         Media target=tblTablaInventario.getSelectionModel().getSelectedItem();
-        //dao.eliminar(target.getId());
+        try {
+            dao.eliminar(target.getId());
+            if (buscando){
+                buscar(); //restaura la busqueda
+            }else{
+                cargarTabla();
+            }
+        } catch (PersistenciaException e) {
+            System.out.println(e.getMessage());;
+        }
     }
 
     @FXML
@@ -182,9 +347,9 @@ public class Controller {
                 && (txtBusqueda.getText().isBlank()) || txtBusqueda.getText()==null) {
             return;//saltamos al funcion si no hay parametro de busqueda
         }
+        buscando=true;
         cargarTabla();
         listaFiltrada.clear(); //refresh
-
         String keyword = txtBusqueda.getText(); //preparamos parametros de busqueda
         if (keyword != null) {
             keyword = keyword.toLowerCase();
@@ -198,32 +363,82 @@ public class Controller {
         }
 
         for (Media entry: listaMaestra){ //iteramos en listaMaestra recien refrescada para poblar listaFiltrada
-            if (!cbFiltros.getValue().equals("<Cualquiera>")
-                && !entry.getClass().getSimpleName().equals(cbFiltros.getValue())){
-
-            }else if(keyword!=null && keyword.isBlank()){
+            if (cbFiltros.getValue()!=null  && !cbFiltros.getValue().equals("<Cualquiera>")
+                && !cbFiltros.getValue().equalsIgnoreCase(entry.getTipo())
+            ){//verificar si hay filtro. Si falla el filtro skip inmediato
+                continue; //si falla el filtro de tipo saltamos el entry
+            }
+            if(keyword!=null && keyword.isBlank()){
                 listaFiltrada.add(entry); //si paso filtro y no hay keyword, pasa
-            }else if ((keyword!=null || !keyword.isBlank()) && //keyword existe
-                    (entry.getTitulo().toLowerCase().contentEquals(keyword) //titulo
-                    || (entry instanceof Pelicula && ((Pelicula) entry).getDirector().contentEquals(keyword)) //director
-                    || (entry instanceof Juego && ((Juego) entry).getPlataforma().toLowerCase().contentEquals(keyword)) //Plataforma
+
+            }else if ((keyword!=null && !keyword.isBlank()) && //keyword existe
+                    (entry.getTitulo().toLowerCase().contains(keyword) //titulo
+                    || (entry instanceof Pelicula && ((Pelicula) entry).getDirector().contains(keyword)) //director
+                    || (entry instanceof Juego && ((Juego) entry).getPlataforma().toLowerCase().contains(keyword)) //Plataforma
                     ))
                 {
                 listaFiltrada.add(entry);
-            }else if(targetId!=null && targetId==entry.getId()){//true es placeholder, comparar id cuando haya getter
+            }else if(targetId!=null && targetId==entry.getId()){ //si el keyword fue aprseado a int id, se compara
                 listaFiltrada.add(entry);
             }
         }
         tblTablaInventario.getItems().setAll(listaFiltrada);
         tblTablaInventario.sort();
+        calcularTotal();
     }
 
     @FXML
     private void limpiarFiltros(){
+        buscando=false;
         listaFiltrada.clear();
         txtBusqueda.clear();
         cbFiltros.getSelectionModel().selectFirst();
+        cbTipo.getSelectionModel().selectFirst();
         cargarTabla();
     }
 
+    private void cancelarEdicion(){
+        editando=false;
+        btnAgregar.setText("Agregar");
+        registroEnEdicion=null;
+        limpiarCampos();
+        poblarEstados();
+    }
+
+    @FXML
+    public void mensaje(String texto,boolean error){
+        lblMensaje.setText(texto);
+        if (error) {
+            lblMensaje.setStyle("-fx-text-fill: firebrick; -fx-font-weight: bold;");
+        } else {
+            lblMensaje.setStyle("-fx-text-fill: green; -fx-font-weight: bold;");
+        }
+    }
+
+    public boolean espacioDisponible(String criterio){
+        int contador=0;
+        int limiteItems=0;
+            for (Media entry:listaMaestra){
+                if ( //revisa si forma parte del criterio y luego si no esta vendido
+                    ((criterio.equalsIgnoreCase("en restauración") && entry.getEstado().equalsIgnoreCase("En restauración"))
+                    || (criterio.equalsIgnoreCase("películas") && entry.getTipo().equalsIgnoreCase("Película"))
+                    || (criterio.equalsIgnoreCase("juegos") && entry.getTipo().equalsIgnoreCase("Juego")))
+                    && !entry.getEstado().equalsIgnoreCase("Vendido")
+                ){
+                    contador+=1;
+                }
+            }
+        if (criterio.equalsIgnoreCase("en restauración")){
+            limiteItems=4;
+        }else if (criterio.equalsIgnoreCase("películas")){
+            limiteItems=17;
+        }else if(criterio.equalsIgnoreCase("juegos")){
+            limiteItems=9;
+        }
+        if (contador>=limiteItems){
+            return false;
+        }else{
+            return true;
+        }
+    }
 }

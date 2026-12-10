@@ -2,7 +2,7 @@ package org.example.vintagerecords.model;
 
 public class Pelicula extends Media {
 
-    public static final int DURACION_MINIMA = 30;
+    public static final int DURACION_MINIMA = 1;
     public static final int DURACION_MAXIMA = 600;
 
     private String director;
@@ -13,6 +13,9 @@ public class Pelicula extends Media {
         super(titulo, anio, cajaOriginal, precioCosto);
         setDirector(director);
         setDuracion(duracion);
+    }
+
+    public Pelicula() {
     }
 
     public Pelicula(int id, String titulo, int anio, boolean cajaOriginal, int precioCosto, Estado estado,
@@ -26,6 +29,7 @@ public class Pelicula extends Media {
     public String getTipo() {
         return "Película";
     }
+
 
     @Override
     public int getIdTipo() {

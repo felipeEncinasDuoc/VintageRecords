@@ -1,15 +1,23 @@
 package org.example.vintagerecords.model;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Juego extends Media {
 
     public static final List<String> PLATAFORMAS = List.of(
             "NES", "Super Nintendo", "Nintendo 64", "GameCube", "Game Boy",
-            "Sega Genesis", "Dreamcast", "PlayStation", "PlayStation 2", "Xbox", "PC");
+            "Sega Genesis", "Dreamcast", "PlayStation", "PlayStation 2", "Xbox", "PC","Otro");
 
     private String plataforma;
     private boolean multijugador;
+
+    public Juego() {
+    }
+
+    public List<String> getPlataformasDisponibles(){
+        return PLATAFORMAS;
+    }
 
     public Juego(String titulo, int anio, boolean cajaOriginal, int precioCosto,
                  String plataforma, boolean multijugador) throws ValidacionException {

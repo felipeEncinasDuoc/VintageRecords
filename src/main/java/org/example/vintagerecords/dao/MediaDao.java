@@ -20,19 +20,22 @@ public class MediaDao implements MetodosDao {
 
     @Override
     public List<Media> listarTodos() throws PersistenciaException {
+        DatabaseConnection.probarConexion();
         List<Media> lista = new ArrayList<>();
         String sql = "SELECT * FROM media ORDER BY id";
 
         try (Connection con = DatabaseConnection.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-
+            System.out.println("RS creado");
             while (rs.next()) {
                 lista.add(crearMedia(rs));
             }
         } catch (SQLException e) {
+            System.out.println("No se pudieron cargar los ítems desde la base de datos"+e.getMessage());
             throw new PersistenciaException("No se pudieron cargar los ítems desde la base de datos", e);
         } catch (ValidacionException e) {
+            System.out.println("Hay datos inválidos en la base de datos: " + e.getMessage());
             throw new PersistenciaException("Hay datos inválidos en la base de datos: " + e.getMessage(), e);
         }
         return lista;
@@ -126,7 +129,8 @@ public class MediaDao implements MetodosDao {
         int anio = rs.getInt("anio");
         boolean cajaOriginal = rs.getBoolean("caja_original");
         int precioCosto = rs.getInt("precio_costo");
-        Estado estado = Estado.valueOf(rs.getString("estado"));
+        Estado estado = Estado.fromString(rs.getString("estado"));
+                //cambiado devalueOf(rs.getString("estado"));
 
         if (rs.getInt("id_tipo") == Media.ID_TIPO_PELICULA) {
             return new Pelicula(id, titulo, anio, cajaOriginal, precioCosto, estado,
