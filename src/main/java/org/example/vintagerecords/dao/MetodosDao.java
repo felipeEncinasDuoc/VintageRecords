@@ -13,4 +13,6 @@ public interface MetodosDao {
     void actualizar(Media media) throws PersistenciaException;
 
     void eliminar(int id) throws PersistenciaException;
+
+    int contarActivosPorEncargado(int idEncargado, int idExcluido) throws PersistenciaException;
 }

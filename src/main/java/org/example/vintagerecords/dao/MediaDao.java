@@ -22,7 +22,9 @@ public class MediaDao implements MetodosDao {
     public List<Media> listarTodos() throws PersistenciaException {
         DatabaseConnection.probarConexion();
         List<Media> lista = new ArrayList<>();
-        String sql = "SELECT * FROM media ORDER BY id";
+        String sql = "SELECT m.*, e.nombre, e.apellido, e.run, e.dv, e.correo "
+                + "FROM media m INNER JOIN encargado e ON m.id_encargado = e.id_encargado "
+                + "ORDER BY m.id";
 
         try (Connection con = DatabaseConnection.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql);
@@ -44,7 +46,8 @@ public class MediaDao implements MetodosDao {
     @Override
     public void insertar(Media media) throws PersistenciaException {
         String sql = "INSERT INTO media (titulo, anio, caja_original, precio_costo, estado, id_tipo, "
-                + "director, duracion, plataforma, multijugador) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                + "director, duracion, plataforma, multijugador, id_encargado) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection con = DatabaseConnection.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -67,13 +70,14 @@ public class MediaDao implements MetodosDao {
     @Override
     public void actualizar(Media media) throws PersistenciaException {
         String sql = "UPDATE media SET titulo = ?, anio = ?, caja_original = ?, precio_costo = ?, estado = ?, "
-                + "id_tipo = ?, director = ?, duracion = ?, plataforma = ?, multijugador = ? WHERE id = ?";
+                + "id_tipo = ?, director = ?, duracion = ?, plataforma = ?, multijugador = ?, id_encargado = ? "
+                + "WHERE id = ?";
 
         try (Connection con = DatabaseConnection.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             asignarDatos(ps, media);
-            ps.setInt(11, media.getId());
+            ps.setInt(12, media.getId());
 
             if (ps.executeUpdate() == 0) {
                 throw new PersistenciaException("No existe un ítem con el ID " + media.getId());
@@ -100,7 +104,10 @@ public class MediaDao implements MetodosDao {
         }
     }
 
-    private void asignarDatos(PreparedStatement ps, Media media) throws SQLException {
+    private void asignarDatos(PreparedStatement ps, Media media) throws SQLException, PersistenciaException {
+        if (media.getEncargado() == null) {
+            throw new PersistenciaException("El ítem no tiene un encargado de restauración asignado");
+        }
         ps.setString(1, media.getTitulo());
         ps.setInt(2, media.getAnio());
         ps.setBoolean(3, media.isCajaOriginal());
@@ -121,6 +128,29 @@ public class MediaDao implements MetodosDao {
             ps.setString(9, juego.getPlataforma());
             ps.setBoolean(10, juego.isMultijugador());
         }
+        ps.setInt(11, media.getEncargado().getIdEncargado());
+    }
+
+    // Regla R2: cuántos ítems sin vender tiene un encargado.
+    // idExcluido es el ítem que se está editando, para no contarlo (0 si es nuevo).
+    @Override
+    public int contarActivosPorEncargado(int idEncargado, int idExcluido) throws PersistenciaException {
+        String sql = "SELECT COUNT(*) FROM media WHERE id_encargado = ? AND estado <> ? AND id <> ?";
+
+        try (Connection con = DatabaseConnection.obtenerConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, idEncargado);
+            ps.setString(2, Estado.VENDIDO.toString());
+            ps.setInt(3, idExcluido);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            throw new PersistenciaException("No se pudo revisar la carga del encargado", e);
+        }
     }
 
     private Media crearMedia(ResultSet rs) throws SQLException, ValidacionException {
@@ -130,13 +160,18 @@ public class MediaDao implements MetodosDao {
         boolean cajaOriginal = rs.getBoolean("caja_original");
         int precioCosto = rs.getInt("precio_costo");
         Estado estado = Estado.fromString(rs.getString("estado"));
-                //cambiado devalueOf(rs.getString("estado"));
+        //cambiado devalueOf(rs.getString("estado"));
 
+        Media media;
         if (rs.getInt("id_tipo") == Media.ID_TIPO_PELICULA) {
-            return new Pelicula(id, titulo, anio, cajaOriginal, precioCosto, estado,
+            media = new Pelicula(id, titulo, anio, cajaOriginal, precioCosto, estado,
                     rs.getString("director"), rs.getInt("duracion"));
+        } else {
+            media = new Juego(id, titulo, anio, cajaOriginal, precioCosto, estado,
+                    rs.getString("plataforma"), rs.getBoolean("multijugador"));
         }
-        return new Juego(id, titulo, anio, cajaOriginal, precioCosto, estado,
-                rs.getString("plataforma"), rs.getBoolean("multijugador"));
+        // Gracias al JOIN, los datos del encargado vienen en la misma fila
+        media.setEncargado(EncargadoDao.crearEncargado(rs));
+        return media;
     }
 }

@@ -19,6 +19,7 @@ public abstract class Media implements Valorizable {
     private boolean cajaOriginal;
     private int precioCosto;
     private Estado estado;
+    private Encargado encargado;
 
 
 
@@ -106,6 +107,22 @@ public abstract class Media implements Valorizable {
             throw new ValidacionException("Debe seleccionar un estado");
         }
         this.estado = estado;
+    }
+
+    public Encargado getEncargado() {
+        return encargado;
+    }
+
+    public void setEncargado(Encargado encargado) throws ValidacionException {
+        if (encargado == null) {
+            throw new ValidacionException("Debe seleccionar un encargado de restauración");
+        }
+        this.encargado = encargado;
+    }
+
+    // Texto para la columna "Encargado" de la tabla
+    public String getNombreEncargado() {
+        return encargado == null ? "" : encargado.getNombreCompleto();
     }
 
     public int getPrecioVenta() {
