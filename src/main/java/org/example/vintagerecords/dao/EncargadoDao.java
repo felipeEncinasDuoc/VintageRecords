@@ -56,6 +56,29 @@ public class EncargadoDao implements MetodosEncargadoDao {
         }
     }
 
+    // Busca por "Nombre Apellido", tal como lo muestra el ComboBox (getNombreCompleto()).
+    @Override
+    public Encargado encontrarEncargadoPorNombre(String nombreCompleto) throws PersistenciaException {
+        String sql = "SELECT * FROM encargado WHERE CONCAT(nombre, ' ', apellido) = ?";
+
+        try (Connection con = DatabaseConnection.obtenerConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, nombreCompleto);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return crearEncargado(rs);
+                }
+                return null;
+            }
+        } catch (SQLException e) {
+            throw new PersistenciaException("No se pudo buscar el encargado", e);
+        } catch (ValidacionException e) {
+            throw new PersistenciaException("Hay un encargado con datos inválidos: " + e.getMessage(), e);
+        }
+    }
+
     @Override
     public void insertar(Encargado encargado) throws PersistenciaException {
         String sql = "INSERT INTO encargado (nombre, apellido, run, dv, correo) VALUES (?, ?, ?, ?, ?)";

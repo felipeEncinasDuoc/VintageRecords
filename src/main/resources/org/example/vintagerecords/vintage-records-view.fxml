@@ -14,15 +14,15 @@
 <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="520.0" prefWidth="920.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.vintagerecords.controller.Controller">
    <children>
       <TableView fx:id="tblTablaInventario" layoutX="388.0" layoutY="104.0" prefHeight="328.0" prefWidth="507.0">
-        <columns>
-          <TableColumn fx:id="clId" prefWidth="36.0" text="ID" />
-          <TableColumn fx:id="clTitulo" prefWidth="86.4000244140625" text="Titulo" />
+         <columns>
+            <TableColumn fx:id="clId" prefWidth="36.0" text="ID" />
+            <TableColumn fx:id="clTitulo" prefWidth="86.4000244140625" text="Titulo" />
             <TableColumn fx:id="clTipo" prefWidth="61.5999755859375" text="Tipo" />
             <TableColumn fx:id="clAnno" prefWidth="56.0" text="Año" />
             <TableColumn fx:id="clPrecioCosto" prefWidth="96.79998779296875" text="Precio Costo" />
             <TableColumn fx:id="clPrecioVenta" prefWidth="89.5999755859375" text="Precio Venta" />
             <TableColumn fx:id="clEstado" prefWidth="79.20006103515624" text="Estado" />
-        </columns>
+         </columns>
       </TableView>
       <Label layoutX="15.0" layoutY="14.0" prefHeight="52.0" prefWidth="544.0" text="Vintage Records - Administrador de inventario">
          <font>
@@ -64,6 +64,6 @@
       <Button fx:id="btnBuscar" layoutX="580.0" layoutY="74.0" mnemonicParsing="false" onAction="#buscar" text="Buscar" />
       <Button fx:id="btnLimpiarFiltros" layoutX="643.0" layoutY="74.0" mnemonicParsing="false" onAction="#limpiarFiltros" text="Limpiar Filtros" />
       <ComboBox fx:id="cbPlataforma" layoutX="24.0" layoutY="316.0" prefWidth="150.0" promptText="ej: Super Nintendo" />
-      <ComboBox fx:id="cbEncargado" layoutX="24.0" layoutY="439.0" prefWidth="150.0" promptText="Encargado" />
+      <ComboBox fx:id="cbEncargados" layoutX="24.0" layoutY="439.0" prefWidth="150.0" promptText="Encargado" />
    </children>
 </AnchorPane>

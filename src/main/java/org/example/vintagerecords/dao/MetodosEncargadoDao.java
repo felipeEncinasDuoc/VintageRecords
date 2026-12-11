@@ -10,5 +10,7 @@ public interface MetodosEncargadoDao {
 
     Encargado encontrarEncargado(int idEncargado) throws PersistenciaException;
 
+    Encargado encontrarEncargadoPorNombre(String nombreCompleto) throws PersistenciaException;
+
     void insertar(Encargado encargado) throws PersistenciaException;
 }

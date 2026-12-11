@@ -35,6 +35,11 @@ public class EncargadoRepository {
         return dao.encontrarEncargado(idEncargado);
     }
 
+    // Recibe el nombre elegido en el ComboBox y devuelve el Encargado completo
+    public Encargado encontrarEncargadoPorNombre(String nombreCompleto) throws PersistenciaException {
+        return dao.encontrarEncargadoPorNombre(nombreCompleto);
+    }
+
     public void registrar(Encargado encargado) throws PersistenciaException {
         dao.insertar(encargado);
     }
