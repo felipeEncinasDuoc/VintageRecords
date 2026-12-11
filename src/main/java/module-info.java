@@ -13,4 +13,5 @@ module org.example.vintagerecords {
     exports org.example.vintagerecords.model;
     exports org.example.vintagerecords.dao;
     exports org.example.vintagerecords.database;
+    exports org.example.vintagerecords.repository;
 }

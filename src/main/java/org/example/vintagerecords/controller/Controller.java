@@ -7,9 +7,12 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import org.example.vintagerecords.dao.EncargadoDao;
 import org.example.vintagerecords.dao.MediaDao;
 import org.example.vintagerecords.dao.PersistenciaException;
 import org.example.vintagerecords.model.*;
+import org.example.vintagerecords.repository.EncargadoRepository;
+import org.example.vintagerecords.repository.MediaRepository;
 
 public class Controller {
     @FXML
@@ -52,7 +55,8 @@ public class Controller {
     private Label lblMensaje;
     @FXML
     private Button btnEditar;
-
+    @FXML
+    private ComboBox<String> cbEncargados;
 
     boolean editando=false;
     boolean buscando=false;
@@ -60,10 +64,20 @@ public class Controller {
     ObservableList<Media> listaFiltrada=FXCollections.observableArrayList();
     ObservableList<Media> listaMaestra=FXCollections.observableArrayList();
 
+
+    private final MediaRepository mediaRepository = MediaRepository.getInstance();
+    private final EncargadoRepository encargadoRepository = EncargadoRepository.getInstance();
     MediaDao dao= new MediaDao();
 
     @FXML public void initialize(){
         cbTipo.getItems().addAll("Película","Juego");
+        try {
+
+            cbEncargados.setItems(FXCollections.observableArrayList(encargadoRepository.listarEncargados()));
+
+        } catch (PersistenciaException e) {
+            mensaje(e.getMessage(),true);
+        }
         cbFiltros.getItems().setAll("<Cualquiera>","Película","Juego");
         cbPlataforma.getItems().setAll(new Juego().getPlataformasDisponibles());
         clId.setCellValueFactory(new PropertyValueFactory<>("id"));
@@ -154,8 +168,7 @@ public class Controller {
             tblTablaInventario.getItems().setAll(listaMaestra);
 
         } catch (PersistenciaException e) {
-            mensaje("Error de carga SQL en cargartabla",true);
-            System.out.println("Error de carga SQL en cargartabla");
+            mensaje(e.getMessage(),true);
             //convertir en mensaje lbl
         }
         calcularTotal();

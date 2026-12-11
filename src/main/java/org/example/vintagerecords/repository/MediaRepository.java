@@ -1,5 +1,8 @@
-package org.example.vintagerecords.dao;
+package org.example.vintagerecords.repository;
 
+import org.example.vintagerecords.dao.MediaDao;
+import org.example.vintagerecords.dao.MetodosDao;
+import org.example.vintagerecords.dao.PersistenciaException;
 import org.example.vintagerecords.model.Encargado;
 import org.example.vintagerecords.model.Estado;
 import org.example.vintagerecords.model.Media;
@@ -9,10 +12,21 @@ import java.util.List;
 
 public class MediaRepository {
 
+
+    private static MediaRepository instance;
     private final MetodosDao dao;
 
-    public MediaRepository(MetodosDao dao) {
-        this.dao = dao;
+    private MediaRepository() {
+        this.dao = new MediaDao();
+    }
+
+
+
+    public static MediaRepository getInstance() {
+        if (instance == null) {
+            instance = new MediaRepository();
+        }
+        return instance;
     }
 
     public List<Media> obtenerTodos() throws PersistenciaException {
