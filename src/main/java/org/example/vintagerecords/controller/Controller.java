@@ -164,7 +164,7 @@ public class Controller {
         listaMaestra.clear();
         listaFiltrada.clear();
         try{
-            listaMaestra.setAll(dao.listarTodos());
+            listaMaestra.setAll(mediaRepository.obtenerTodos());
             tblTablaInventario.getItems().setAll(listaMaestra);
 
         } catch (PersistenciaException e) {
@@ -228,13 +228,13 @@ public class Controller {
                     return;
                 }
                 if (!editando){
-                    dao.insertar(nuevoIngreso);
+                    mediaRepository.guardar(nuevoIngreso);
                     mensaje("Película: "+nuevoIngreso.getTitulo()+" agregada con exito.",false);
                     System.out.println("Película: "+nuevoIngreso.getTitulo()+" agregada con exito.");
                 }else{
 
                     nuevoIngreso.setId(registroEnEdicion.getId());
-                    dao.actualizar(nuevoIngreso);
+                    mediaRepository.guardar(nuevoIngreso);
                     registroEnEdicion=null;
                     btnEditar.setText("Editar");
                     mensaje("Película: "+nuevoIngreso.getTitulo()+" actualizada con exito.",false);
@@ -262,12 +262,12 @@ public class Controller {
                     return;
                 }
                 if (!editando){
-                    dao.insertar(nuevoIngreso);
+                    mediaRepository.guardar(nuevoIngreso);
                     mensaje("Juego: "+nuevoIngreso.getTitulo()+" agregado con exito.",false);
                     System.out.println("Juego: "+nuevoIngreso.getTitulo()+" agregado con exito.");
                 }else{
                     nuevoIngreso.setId(registroEnEdicion.getId());
-                    dao.actualizar(nuevoIngreso);
+                    mediaRepository.guardar(nuevoIngreso);
                     registroEnEdicion=null;
                     btnEditar.setText("Editar");
                     mensaje("Juego: "+nuevoIngreso.getTitulo()+" actualizado con exito.",false);
@@ -343,7 +343,7 @@ public class Controller {
     public void eliminar(){
         Media target=tblTablaInventario.getSelectionModel().getSelectedItem();
         try {
-            dao.eliminar(target.getId());
+            mediaRepository.eliminar(target.getId());
             if (buscando){
                 buscar(); //restaura la busqueda
             }else{
