@@ -169,7 +169,6 @@ public class Controller {
 
         } catch (PersistenciaException e) {
             mensaje(e.getMessage(),true);
-            //convertir en mensaje lbl
         }
         calcularTotal();
     }
@@ -374,26 +373,10 @@ public class Controller {
             targetId = null;
             //si lo ingresado no es numerico, se deja null
         }
-
-        for (Media entry: listaMaestra){ //iteramos en listaMaestra recien refrescada para poblar listaFiltrada
-            if (cbFiltros.getValue()!=null  && !cbFiltros.getValue().equals("<Cualquiera>")
-                && !cbFiltros.getValue().equalsIgnoreCase(entry.getTipo())
-            ){//verificar si hay filtro. Si falla el filtro skip inmediato
-                continue; //si falla el filtro de tipo saltamos el entry
-            }
-            if(keyword!=null && keyword.isBlank()){
-                listaFiltrada.add(entry); //si paso filtro y no hay keyword, pasa
-
-            }else if ((keyword!=null && !keyword.isBlank()) && //keyword existe
-                    (entry.getTitulo().toLowerCase().contains(keyword) //titulo
-                    || (entry instanceof Pelicula && ((Pelicula) entry).getDirector().contains(keyword)) //director
-                    || (entry instanceof Juego && ((Juego) entry).getPlataforma().toLowerCase().contains(keyword)) //Plataforma
-                    ))
-                {
-                listaFiltrada.add(entry);
-            }else if(targetId!=null && targetId==entry.getId()){ //si el keyword fue aprseado a int id, se compara
-                listaFiltrada.add(entry);
-            }
+        try {
+            listaFiltrada.setAll(mediaRepository.buscar(cbTipo.getValue(),targetId,keyword));
+        } catch (PersistenciaException e) {
+            mensaje(e.getMessage(),true);
         }
         tblTablaInventario.getItems().setAll(listaFiltrada);
         tblTablaInventario.sort();

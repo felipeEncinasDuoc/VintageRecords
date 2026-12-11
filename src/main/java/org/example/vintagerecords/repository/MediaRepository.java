@@ -1,12 +1,12 @@
 package org.example.vintagerecords.repository;
 
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
 import org.example.vintagerecords.dao.MediaDao;
 import org.example.vintagerecords.dao.MetodosDao;
 import org.example.vintagerecords.dao.PersistenciaException;
-import org.example.vintagerecords.model.Encargado;
-import org.example.vintagerecords.model.Estado;
-import org.example.vintagerecords.model.Media;
-import org.example.vintagerecords.model.ValidacionException;
+import org.example.vintagerecords.model.*;
 
 import java.util.List;
 
@@ -61,4 +61,39 @@ public class MediaRepository {
                     + " ítems sin vender a su cargo (máximo " + Encargado.MAX_ITEMS_ACTIVOS + ")");
         }
     }
+
+    @FXML
+    public ObservableList<Media> buscar(String tipoFiltro, Integer targetId, String keyword) throws PersistenciaException {
+
+        ObservableList <Media> listaMaestra = FXCollections.observableArrayList();
+        listaMaestra.addAll(dao.listarTodos());
+        ObservableList <Media> listaFiltrada = FXCollections.observableArrayList();
+
+        if (keyword != null) {
+            keyword = keyword.toLowerCase();
+        }
+
+        for (Media entry: listaMaestra){ //iteramos en listaMaestra recien refrescada para poblar listaFiltrada
+            if (tipoFiltro!=null  && !tipoFiltro.equals("<Cualquiera>")
+                    && !tipoFiltro.equalsIgnoreCase(entry.getTipo())
+            ){//verificar si hay filtro. Si falla el filtro skip inmediato
+                continue; //si falla el filtro de tipo saltamos el entry
+            }
+            if(keyword!=null && keyword.isBlank()){
+                listaFiltrada.add(entry); //si paso filtro y no hay keyword, pasa
+
+            }else if ((keyword!=null && !keyword.isBlank()) && //keyword existe
+                    (entry.getTitulo().toLowerCase().contains(keyword) //titulo
+                            || (entry instanceof Pelicula && ((Pelicula) entry).getDirector().contains(keyword)) //director
+                            || (entry instanceof Juego && ((Juego) entry).getPlataforma().toLowerCase().contains(keyword)) //Plataforma
+                    ))
+            {
+                listaFiltrada.add(entry);
+            }else if(targetId!=null && targetId==entry.getId()){ //si el keyword fue aprseado a int id, se compara
+                listaFiltrada.add(entry);
+            }
+        }
+        return listaFiltrada;
+    }
+
 }
