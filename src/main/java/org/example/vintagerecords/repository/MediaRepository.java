@@ -64,32 +64,33 @@ public class MediaRepository {
 
     @FXML
     public ObservableList<Media> buscar(String tipoFiltro, Integer targetId, String keyword) throws PersistenciaException {
+        ObservableList<Media> listaMaestra = FXCollections.observableArrayList(dao.listarTodos());
+        ObservableList<Media> listaFiltrada = FXCollections.observableArrayList();
 
-        ObservableList <Media> listaMaestra = FXCollections.observableArrayList();
-        listaMaestra.addAll(dao.listarTodos());
-        ObservableList <Media> listaFiltrada = FXCollections.observableArrayList();
+        String textoBusqueda = (keyword != null) ? keyword.trim().toLowerCase() : "";
+        boolean hayFiltroTipo = (tipoFiltro != null && !tipoFiltro.isBlank() && !tipoFiltro.equals("<Cualquiera>"));
 
-        if (keyword != null) {
-            keyword = keyword.toLowerCase();
-        }
-
-        for (Media entry: listaMaestra){ //iteramos en listaMaestra recien refrescada para poblar listaFiltrada
-            if (tipoFiltro!=null  && !tipoFiltro.equals("<Cualquiera>")
-                    && !tipoFiltro.equalsIgnoreCase(entry.getTipo())
-            ){//verificar si hay filtro. Si falla el filtro skip inmediato
-                continue; //si falla el filtro de tipo saltamos el entry
+        for (Media entry : listaMaestra) {
+            // 1. Filtro por tipo (asegúrate de que tipoFiltro y entry.getTipo() usen la misma palabra)
+            if (hayFiltroTipo && !tipoFiltro.equalsIgnoreCase(entry.getTipo())) {
+                continue;
             }
-            if(keyword!=null && keyword.isBlank()){
-                listaFiltrada.add(entry); //si paso filtro y no hay keyword, pasa
 
-            }else if ((keyword!=null && !keyword.isBlank()) && //keyword existe
-                    (entry.getTitulo().toLowerCase().contains(keyword) //titulo
-                            || (entry instanceof Pelicula && ((Pelicula) entry).getDirector().contains(keyword)) //director
-                            || (entry instanceof Juego && ((Juego) entry).getPlataforma().toLowerCase().contains(keyword)) //Plataforma
-                    ))
-            {
+            // 2. Si no hay texto ni ID que buscar, pasa directo tras superar el filtro de tipo
+            if (textoBusqueda.isEmpty() && targetId == null) {
                 listaFiltrada.add(entry);
-            }else if(targetId!=null && targetId==entry.getId()){ //si el keyword fue aprseado a int id, se compara
+                continue;
+            }
+
+            // 3. Coincidencia por ID o por texto (título, director o plataforma)
+            boolean coincideId = (targetId != null && targetId.intValue() == entry.getId());
+            boolean coincideTexto = !textoBusqueda.isEmpty() && (
+                    entry.getTitulo().toLowerCase().contains(textoBusqueda)
+                            || (entry instanceof Pelicula && ((Pelicula) entry).getDirector().toLowerCase().contains(textoBusqueda))
+                            || (entry instanceof Juego && ((Juego) entry).getPlataforma().toLowerCase().contains(textoBusqueda))
+            );
+
+            if (coincideId || coincideTexto) {
                 listaFiltrada.add(entry);
             }
         }

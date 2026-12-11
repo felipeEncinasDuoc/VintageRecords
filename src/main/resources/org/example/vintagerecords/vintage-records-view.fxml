@@ -11,17 +11,18 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="520.0" prefWidth="920.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.vintagerecords.controller.Controller">
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="520.0" prefWidth="1024.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.vintagerecords.controller.Controller">
    <children>
-      <TableView fx:id="tblTablaInventario" layoutX="388.0" layoutY="104.0" prefHeight="328.0" prefWidth="507.0">
+      <TableView fx:id="tblTablaInventario" layoutX="377.0" layoutY="104.0" prefHeight="328.0" prefWidth="630.0">
          <columns>
             <TableColumn fx:id="clId" prefWidth="36.0" text="ID" />
-            <TableColumn fx:id="clTitulo" prefWidth="86.4000244140625" text="Titulo" />
-            <TableColumn fx:id="clTipo" prefWidth="61.5999755859375" text="Tipo" />
+            <TableColumn fx:id="clTitulo" prefWidth="82.4000244140625" text="Titulo" />
+            <TableColumn fx:id="clTipo" prefWidth="66.39996337890625" text="Tipo" />
             <TableColumn fx:id="clAnno" prefWidth="56.0" text="Año" />
-            <TableColumn fx:id="clPrecioCosto" prefWidth="96.79998779296875" text="Precio Costo" />
-            <TableColumn fx:id="clPrecioVenta" prefWidth="89.5999755859375" text="Precio Venta" />
-            <TableColumn fx:id="clEstado" prefWidth="79.20006103515624" text="Estado" />
+            <TableColumn fx:id="clPrecioCosto" prefWidth="79.20001220703125" text="Precio Costo" />
+            <TableColumn fx:id="clPrecioVenta" prefWidth="90.39996337890625" text="Precio Venta" />
+            <TableColumn fx:id="clEncargado" prefWidth="133.60003662109375" text="Encargado" />
+            <TableColumn fx:id="clEstado" prefWidth="84.7999267578125" text="Estado" />
          </columns>
       </TableView>
       <Label layoutX="15.0" layoutY="14.0" prefHeight="52.0" prefWidth="544.0" text="Vintage Records - Administrador de inventario">
@@ -52,7 +53,7 @@
       <Separator layoutY="350.0" prefHeight="2.0" prefWidth="375.0" />
       <Label layoutX="190.0" layoutY="224.0" text="Estado:" />
       <ComboBox fx:id="cbEstado" layoutX="190.0" layoutY="246.0" prefWidth="150.0" promptText="Estado Inicial" />
-      <Label fx:id="lblMensaje" layoutX="34.0" layoutY="480.0" text="Mensaje" />
+      <Label fx:id="lblMensaje" layoutX="34.0" layoutY="480.0" />
       <Label layoutX="763.0" layoutY="443.0" text="Ganancia:" />
       <Label layoutX="706.0" layoutY="465.0" text="Ganancia  Proyectada" />
       <Label fx:id="lblGanancia" layoutX="835.0" layoutY="443.0" text="0" />

@@ -28,7 +28,7 @@ public class Controller {
     @FXML
     private ComboBox<String> cbPlataforma;
     @FXML
-    private Button btnAvanzarEstado;
+    private TableColumn<Media,String> clEncargado;
     @FXML
     private CheckBox chkEmpaque,chkMultijugador;
     @FXML
@@ -79,6 +79,7 @@ public class Controller {
             mensaje(e.getMessage(),true);
         }
         cbFiltros.getItems().setAll("<Cualquiera>","Película","Juego");
+        cbFiltros.getSelectionModel().select("<Cualquiera>");
         cbPlataforma.getItems().setAll(new Juego().getPlataformasDisponibles());
         clId.setCellValueFactory(new PropertyValueFactory<>("id"));
         clTitulo.setCellValueFactory(new PropertyValueFactory<>("titulo"));
@@ -87,6 +88,7 @@ public class Controller {
         clTipo.setCellValueFactory(dato -> new SimpleStringProperty(dato.getValue().getTipo()));
         clPrecioVenta.setCellValueFactory(dato -> new SimpleObjectProperty<>(dato.getValue().getPrecioVenta()));
         clEstado.setCellValueFactory(dato -> new SimpleObjectProperty<>(dato.getValue().getEstado()));
+        clEncargado.setCellValueFactory(dato -> new SimpleObjectProperty<>(dato.getValue().getNombreEncargado()));
         cargarTabla();
         aplicarEstilos();
         poblarEstados();
@@ -204,6 +206,7 @@ public class Controller {
             return;
         }
         try {
+            Encargado encargadoDesignado=encargadoRepository.encontrarEncargadoPorNombre(cbEncargados.getValue());
             if (cbTipo.getValue().equalsIgnoreCase("Película")){
                 if(!espacioDisponible("películas")){
                     mensaje("No se puede agregar mas peliculas, excede maximo de 17 items sin vender",true);
@@ -220,12 +223,7 @@ public class Controller {
                 nuevoIngreso.setDirector(txtDirector.getText());
                 nuevoIngreso.setDuracion(Integer.parseInt(txtDuracion.getText()));
                 nuevoIngreso.setEstado(Estado.fromString(cbEstado.getValue()));
-                if(cbEstado.getValue().equalsIgnoreCase("En Restauración")
-                    && !espacioDisponible("en restauración")){
-                    mensaje("No se pueden pasar mas items a restauración, excede maximo de 4 pendientes",true);
-                    System.out.println("No se pueden pasar mas items a restauración, excede maximo de 4 pendientes");
-                    return;
-                }
+                nuevoIngreso.setEncargado(encargadoDesignado);
                 if (!editando){
                     mediaRepository.guardar(nuevoIngreso);
                     mensaje("Película: "+nuevoIngreso.getTitulo()+" agregada con exito.",false);
@@ -254,12 +252,7 @@ public class Controller {
                 nuevoIngreso.setPlataforma(cbPlataforma.getValue());
                 nuevoIngreso.setMultijugador(chkMultijugador.isSelected());
                 nuevoIngreso.setEstado(Estado.fromString(cbEstado.getValue()));
-                if(cbEstado.getValue().equalsIgnoreCase("En Restauracion")
-                        && !espacioDisponible("en restauración")){
-                    mensaje("No se pueden pasar mas items a restauracion, excede maximo de 4 pendientes",true);
-                    System.out.println("No se pueden pasar mas items a restauracion, excede maximo de 4 pendientes");
-                    return;
-                }
+                nuevoIngreso.setEncargado(encargadoDesignado);
                 if (!editando){
                     mediaRepository.guardar(nuevoIngreso);
                     mensaje("Juego: "+nuevoIngreso.getTitulo()+" agregado con exito.",false);
@@ -298,6 +291,7 @@ public class Controller {
     public void editar(){
         if (editando){
             cancelarEdicion();
+            editando=false;
             return;
         }
         registroEnEdicion=tblTablaInventario.getSelectionModel().getSelectedItem();
@@ -315,6 +309,7 @@ public class Controller {
         txtPrecioCosto.setText(String.valueOf(registroEnEdicion.getPrecioCosto()));
         txtAnno.setText(String.valueOf(registroEnEdicion.getAnio()));
         cbTipo.getSelectionModel().select(registroEnEdicion.getTipo());
+        cbEncargados.getSelectionModel().select(registroEnEdicion.getNombreEncargado());
         if (registroEnEdicion instanceof Pelicula){
             txtDirector.setText(((Pelicula) registroEnEdicion).getDirector());
             txtDuracion.setText(String.valueOf(((Pelicula) registroEnEdicion).getDuracion()));
@@ -374,7 +369,7 @@ public class Controller {
             //si lo ingresado no es numerico, se deja null
         }
         try {
-            listaFiltrada.setAll(mediaRepository.buscar(cbTipo.getValue(),targetId,keyword));
+            listaFiltrada.setAll(mediaRepository.buscar(cbFiltros.getValue(),targetId,keyword));
         } catch (PersistenciaException e) {
             mensaje(e.getMessage(),true);
         }
@@ -389,16 +384,16 @@ public class Controller {
         listaFiltrada.clear();
         txtBusqueda.clear();
         cbFiltros.getSelectionModel().selectFirst();
-        cbTipo.getSelectionModel().selectFirst();
+        cbFiltros.getSelectionModel().selectFirst();
         cargarTabla();
     }
 
     private void cancelarEdicion(){
-        editando=false;
-        btnAgregar.setText("Agregar");
-        registroEnEdicion=null;
+        btnEditar.setText("Editar");
         limpiarCampos();
         poblarEstados();
+        registroEnEdicion=null;
+        editando=false;
     }
 
     @FXML
@@ -416,8 +411,7 @@ public class Controller {
         int limiteItems=0;
             for (Media entry:listaMaestra){
                 if ( //revisa si forma parte del criterio y luego si no esta vendido
-                    ((criterio.equalsIgnoreCase("en restauración") && entry.getEstado().equalsIgnoreCase("En restauración"))
-                    || (criterio.equalsIgnoreCase("películas") && entry.getTipo().equalsIgnoreCase("Película"))
+                    ((criterio.equalsIgnoreCase("películas") && entry.getTipo().equalsIgnoreCase("Película"))
                     || (criterio.equalsIgnoreCase("juegos") && entry.getTipo().equalsIgnoreCase("Juego")))
                     && !entry.getEstado().equalsIgnoreCase("Vendido")
                 ){
