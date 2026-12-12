@@ -15,9 +15,9 @@
    <children>
       <TableView fx:id="tblTablaInventario" layoutX="377.0" layoutY="104.0" prefHeight="328.0" prefWidth="630.0">
          <columns>
-            <TableColumn fx:id="clId" prefWidth="36.0" text="ID" />
-            <TableColumn fx:id="clTitulo" prefWidth="82.4000244140625" text="Titulo" />
-            <TableColumn fx:id="clTipo" prefWidth="66.39996337890625" text="Tipo" />
+            <TableColumn fx:id="clId" prefWidth="52.79998779296875" text="ID" />
+            <TableColumn fx:id="clTitulo" prefWidth="85.60003662109375" text="Titulo" />
+            <TableColumn fx:id="clTipo" prefWidth="48.00006103515625" text="Tipo" />
             <TableColumn fx:id="clAnno" prefWidth="56.0" text="Año" />
             <TableColumn fx:id="clPrecioCosto" prefWidth="79.20001220703125" text="Precio Costo" />
             <TableColumn fx:id="clPrecioVenta" prefWidth="90.39996337890625" text="Precio Venta" />

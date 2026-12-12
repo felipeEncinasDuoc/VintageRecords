@@ -29,17 +29,21 @@ public class MediaDao implements MetodosDao {
         try (Connection con = DatabaseConnection.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            System.out.println("RS creado");
+
             while (rs.next()) {
-                lista.add(crearMedia(rs));
+                try {
+                    lista.add(crearMedia(rs));
+                } catch (ValidacionException e) {
+                    int idInvalido = rs.getInt("id");
+                    System.err.println("Registro de media omitido (ID " + idInvalido + ") por datos inválidos: " + e.getMessage());
+                }
             }
+
         } catch (SQLException e) {
-            System.out.println("No se pudieron cargar los ítems desde la base de datos "+e.getMessage());
-            throw new PersistenciaException("No se pudieron cargar los ítems desde la base de datos ", e);
-        } catch (ValidacionException e) {
-            System.out.println("Hay datos inválidos en la base de datos: " + e.getMessage());
-            throw new PersistenciaException("Hay datos inválidos en la base de datos: " + e.getMessage(), e);
+            System.err.println("No se pudieron cargar los ítems desde la base de datos: " + e.getMessage());
+            throw new PersistenciaException("No se pudieron cargar los ítems desde la base de datos", e);
         }
+
         return lista;
     }
 

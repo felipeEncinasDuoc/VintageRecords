@@ -163,6 +163,7 @@ public class Controller {
         chkEmpaque.setSelected(false);
         cbTipo.getSelectionModel().selectFirst();
         cbEstado.getSelectionModel().selectFirst();
+        cbEncargados.getSelectionModel().selectFirst();
     }
 
     @FXML
@@ -203,101 +204,89 @@ public class Controller {
             txtDuracion.setDisable(!peliculaSeleccionada);
     };
 
-    public void agregar(){
-        if (cbTipo.getValue()==null){
-            mensaje("Seleccione el tipo de item",true);
+    public void agregar() {
+        String tipoSeleccionado = cbTipo.getValue();
+        if (tipoSeleccionado == null) {
+            mensaje("Seleccione el tipo de item", true);
             System.out.println("Seleccione el tipo de item");
             return;
         }
+
         try {
-            Encargado encargadoDesignado=encargadoRepository.encontrarEncargadoPorNombre(cbEncargados.getValue());
-            if (cbTipo.getValue().equalsIgnoreCase("Película")){
-                if(!espacioDisponible("películas")){
-                    mensaje("No se puede agregar mas peliculas, excede maximo de 17 items sin vender",true);
+            Media nuevoIngreso;
+            String etiquetaTipo;
+
+            if (tipoSeleccionado.equalsIgnoreCase("Película")) {
+                if (!editando && !espacioDisponible("películas")) {
+                    mensaje("No se puede agregar mas peliculas, excede maximo de 17 items sin vender", true);
                     System.out.println("No se puede agregar mas peliculas, excede maximo de 17 items sin vender");
                     return;
                 }
-            //como las validaciones ocurren en setter y son accesibles al designar clase hijo,
-            // se deben llamar a todos en cada if, incluyendo los atributos hereados comunes
-            Pelicula nuevoIngreso=new Pelicula();
-                nuevoIngreso.setTitulo(txtTitulo.getText());
-                nuevoIngreso.setAnio(Integer.parseInt(txtAnno.getText()));
-                nuevoIngreso.setCajaOriginal(chkEmpaque.isSelected());
-                nuevoIngreso.setPrecioCosto(Integer.parseInt(txtPrecioCosto.getText()));
-                nuevoIngreso.setDirector(txtDirector.getText());
-                nuevoIngreso.setDuracion(Integer.parseInt(txtDuracion.getText()));
-                nuevoIngreso.setEstado(Estado.fromString(cbEstado.getValue()));
-                nuevoIngreso.setEncargado(encargadoDesignado);
-                if (!editando){
-                    mediaRepository.guardar(nuevoIngreso);
-                    mensaje("Película: "+nuevoIngreso.getTitulo()+" agregada con exito.",false);
-                    System.out.println("Película: "+nuevoIngreso.getTitulo()+" agregada con exito.");
+                Pelicula pelicula = new Pelicula();
+                pelicula.setDirector(txtDirector.getText());
+                pelicula.setDuracion(Integer.parseInt(txtDuracion.getText()));
 
-                }else{
+                nuevoIngreso = pelicula;
+                etiquetaTipo = "Película";
 
-                    nuevoIngreso.setId(registroEnEdicion.getId());
-                    mediaRepository.guardar(nuevoIngreso);
-                    registroEnEdicion=null;
-                    btnEditar.setText("Editar");
-                    mensaje("Película: "+nuevoIngreso.getTitulo()+" actualizada con exito.",false);
-                    System.out.println("Pelicula: "+nuevoIngreso.getTitulo()+" actualizada con exito.");
-
-                }
-
-        }else if(cbTipo.getValue().equalsIgnoreCase("Juego")){
-                if(!espacioDisponible("juegos")){
-                    mensaje("No se puede agregar mas juegos, excede maximo de 9 items sin vender",true);
+            } else if (tipoSeleccionado.equalsIgnoreCase("Juego")) {
+                if (!editando && !espacioDisponible("juegos")) {
+                    mensaje("No se puede agregar mas juegos, excede maximo de 9 items sin vender", true);
                     System.out.println("No se puede agregar mas juegos, excede maximo de 9 items sin vender");
                     return;
                 }
-                Juego nuevoIngreso=new Juego();
-                nuevoIngreso.setTitulo(txtTitulo.getText());
-                nuevoIngreso.setAnio(Integer.parseInt(txtAnno.getText()));
-                nuevoIngreso.setCajaOriginal(chkEmpaque.isSelected());
-                nuevoIngreso.setPrecioCosto(Integer.parseInt(txtPrecioCosto.getText()));
-                nuevoIngreso.setPlataforma(cbPlataforma.getValue());
-                nuevoIngreso.setMultijugador(chkMultijugador.isSelected());
-                nuevoIngreso.setEstado(Estado.fromString(cbEstado.getValue()));
-                nuevoIngreso.setEncargado(encargadoDesignado);
-                if (!editando){
-                    mediaRepository.guardar(nuevoIngreso);
-                    mensaje("Juego: "+nuevoIngreso.getTitulo()+" agregado con exito.",false);
-                    System.out.println("Juego: "+nuevoIngreso.getTitulo()+" agregado con exito.");
+                Juego juego = new Juego();
+                juego.setPlataforma(cbPlataforma.getValue());
+                juego.setMultijugador(chkMultijugador.isSelected());
 
-                }else{
-                    nuevoIngreso.setId(registroEnEdicion.getId());
-                    mediaRepository.guardar(nuevoIngreso);
-                    registroEnEdicion=null;
-                    btnEditar.setText("Editar");
-                    mensaje("Juego: "+nuevoIngreso.getTitulo()+" actualizado con exito.",false);
-                    System.out.println("Juego: "+nuevoIngreso.getTitulo()+" actualizado con exito.");
+                nuevoIngreso = juego;
+                etiquetaTipo = "Juego";
 
-                }
-
-        }else{
-            mensaje("Tipo invalido",true);
-            System.out.println("Tipo invalido");
-            return;
+            } else {
+                mensaje("Tipo invalido", true);
+                System.out.println("Tipo invalido");
+                return;
             }
-        limpiarCampos();
-        poblarEstados();
-        btnAgregar.setText("Agregar");
-        } catch (ValidacionException|PersistenciaException e) {
-                mensaje(e.getMessage(),true);
-                System.out.println(e.getMessage());
-        }catch (NumberFormatException e){
-            mensaje("Año, precio y duracion no pueden estar vacios ni contener valores no numericos",true);
-        }
-        editando=false;
-        deshabilitarEncargados(0);
-        if (buscando){
-            buscar(); //restaura la busqueda
-        }else{
-            cargarTabla();
-        }
 
+            nuevoIngreso.setTitulo(txtTitulo.getText());
+            nuevoIngreso.setAnio(Integer.parseInt(txtAnno.getText()));
+            nuevoIngreso.setCajaOriginal(chkEmpaque.isSelected());
+            nuevoIngreso.setPrecioCosto(Integer.parseInt(txtPrecioCosto.getText()));
+            nuevoIngreso.setEstado(Estado.fromString(cbEstado.getValue()));
+            nuevoIngreso.setEncargado(encargadoRepository.encontrarEncargadoPorNombre(cbEncargados.getValue()));
 
+            if (editando) {
+                nuevoIngreso.setId(registroEnEdicion.getId());
+                mediaRepository.guardar(nuevoIngreso);
+                registroEnEdicion = null;
+                btnEditar.setText("Editar");
+                mensaje(etiquetaTipo + ": " + nuevoIngreso.getTitulo() + " actualizado con exito.", false);
+                System.out.println(etiquetaTipo + ": " + nuevoIngreso.getTitulo() + " actualizado con exito.");
+            } else {
+                mediaRepository.guardar(nuevoIngreso);
+                mensaje(etiquetaTipo + ": " + nuevoIngreso.getTitulo() + " agregado con exito.", false);
+                System.out.println(etiquetaTipo + ": " + nuevoIngreso.getTitulo() + " agregado con exito.");
+            }
+
+            limpiarCampos();
+            poblarEstados();
+            btnAgregar.setText("Agregar");
+            editando = false;
+            deshabilitarEncargados(0);
+            if (buscando) {
+                buscar();
+            } else {
+                cargarTabla();
+            }
+        } catch (ValidacionException | PersistenciaException e) {
+            mensaje(e.getMessage(), true);
+            System.out.println(e.getMessage());
+        } catch (NumberFormatException e) {
+            mensaje("Año, precio y duracion no pueden estar vacios ni contener valores no numericos", true);
+        }
     }
+
+
 
     @FXML
     public void editar(){

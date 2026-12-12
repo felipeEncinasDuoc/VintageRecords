@@ -78,18 +78,18 @@ public class MediaRepository {
         boolean hayFiltroTipo = (tipoFiltro != null && !tipoFiltro.isBlank() && !tipoFiltro.equals("<Cualquiera>"));
 
         for (Media entry : listaMaestra) {
-            // 1. Filtro por tipo (asegúrate de que tipoFiltro y entry.getTipo() usen la misma palabra)
+            //filtro por tipo
             if (hayFiltroTipo && !tipoFiltro.equalsIgnoreCase(entry.getTipo())) {
                 continue;
             }
 
-            // 2. Si no hay texto ni ID que buscar, pasa directo tras superar el filtro de tipo
+            //si no hay keyord es coincidencia
             if (textoBusqueda.isEmpty() && targetId == null) {
                 listaFiltrada.add(entry);
                 continue;
             }
 
-            // 3. Coincidencia por ID o por texto (título, director o plataforma)
+            // coincidencia con keyword e id
             boolean coincideId = (targetId != null && targetId.intValue() == entry.getId());
             boolean coincideTexto = !textoBusqueda.isEmpty() && (
                     entry.getTitulo().toLowerCase().contains(textoBusqueda)

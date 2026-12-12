@@ -14,7 +14,7 @@ public class App extends Application {
 
         FXMLLoader fxmlLoader = new FXMLLoader(App.class.getResource("vintage-records-view.fxml"));
         Scene scene = new Scene(fxmlLoader.load(), 1035, 520);
-        stage.setTitle("Hello!");
+        stage.setTitle("VintageRecords");
         stage.setScene(scene);
         stage.setResizable(false);
         stage.show();
