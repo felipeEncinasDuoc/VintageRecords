@@ -99,8 +99,28 @@ public class EncargadoDao implements MetodosEncargadoDao {
                 }
             }
         } catch (SQLException e) {
-            throw new PersistenciaException("No se pudo guardar el encargado (¿RUN repetido?)", e);
+            throw new PersistenciaException(mensajeDeDuplicado(e), e);
+        } catch (ValidacionException e) {
+            throw new PersistenciaException("No se pudo asignar el identificador: " + e.getMessage(), e);
         }
+    }
+
+    // Traduce el error de MySQL (1062 = valor duplicado) a un mensaje que entienda el usuario
+    private static String mensajeDeDuplicado(SQLException e) {
+        String detalle = e.getMessage() == null ? "" : e.getMessage();
+        if (e.getErrorCode() == 1062) {
+            if (detalle.contains("uk_encargado_run")) {
+                return "Ya existe un encargado con ese RUN";
+            }
+            if (detalle.contains("uk_encargado_correo")) {
+                return "Ya existe un encargado con ese correo";
+            }
+            if (detalle.contains("uk_encargado_nombre_apellido")) {
+                return "Ya existe un encargado con ese nombre y apellido (agregue el segundo nombre para distinguirlos)";
+            }
+            return "Ya existe un encargado con esos datos";
+        }
+        return "No se pudo guardar el encargado";
     }
 
     // Convierte la fila actual del ResultSet en un objeto Encargado.

@@ -4,6 +4,7 @@ import org.example.vintagerecords.dao.EncargadoDao;
 import org.example.vintagerecords.dao.MetodosEncargadoDao;
 import org.example.vintagerecords.dao.PersistenciaException;
 import org.example.vintagerecords.model.Encargado;
+import org.example.vintagerecords.model.ValidacionException;
 
 import java.util.List;
 
@@ -40,7 +41,11 @@ public class EncargadoRepository {
         return dao.encontrarEncargadoPorNombre(nombreCompleto);
     }
 
-    public void registrar(Encargado encargado) throws PersistenciaException {
+    public void registrar(Encargado encargado) throws PersistenciaException, ValidacionException {
+        if (encargado == null) {
+            throw new ValidacionException("No hay ningún encargado para registrar");
+        }
+        encargado.validarCompleto();
         dao.insertar(encargado);
     }
 }
