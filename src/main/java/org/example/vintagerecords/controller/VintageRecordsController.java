@@ -7,7 +7,6 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
-import org.example.vintagerecords.dao.EncargadoDao;
 import org.example.vintagerecords.dao.MediaDao;
 import org.example.vintagerecords.dao.PersistenciaException;
 import org.example.vintagerecords.model.*;
@@ -15,11 +14,9 @@ import org.example.vintagerecords.repository.EncargadoRepository;
 import org.example.vintagerecords.repository.MediaRepository;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
-public class Controller {
+public class VintageRecordsController {
     @FXML
     private TextField txtTitulo,txtAnno,txtPrecioCosto,txtDirector,txtDuracion;
     @FXML
