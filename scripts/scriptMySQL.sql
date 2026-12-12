@@ -24,12 +24,21 @@ CREATE TABLE media (
                        multijugador boolean,
                        id_encargado INT NOT NULL,
                        CONSTRAINT pk_media PRIMARY KEY (id),
-                       CONSTRAINT ck_costo CHECK (precio_costo BETWEEN 0 AND 500000),
-                       CONSTRAINT ck_duracion CHECK (duracion BETWEEN 1 and 600),
+                       CONSTRAINT ck_titulo CHECK (CHAR_LENGTH(TRIM(titulo)) > 0),
+                       CONSTRAINT ck_anio CHECK (anio BETWEEN 1900 AND 2009),
+                       CONSTRAINT ck_costo CHECK (precio_costo BETWEEN 1000 AND 500000),
+                       CONSTRAINT ck_duracion CHECK (duracion BETWEEN 30 AND 600),
                        CONSTRAINT ck_plataforma CHECK (plataforma IN ("NES", "Super Nintendo", "Nintendo 64", "GameCube", "Game Boy",
                                                                       "Sega Genesis", "Dreamcast", "PlayStation", "PlayStation 2", "Xbox", "PC","Otro")),
                        CONSTRAINT ck_estado CHECK (estado IN ("Encargado","Recibido","En restauración","En venta","Vendido"
-                           ))
+                           )),
+    -- Una película tiene director y duración (y nada de juego); un videojuego, al revés
+                       CONSTRAINT ck_coherencia_tipo CHECK (
+                           (id_tipo = 1 AND director IS NOT NULL AND CHAR_LENGTH(TRIM(director)) > 0 AND duracion IS NOT NULL
+                               AND plataforma IS NULL AND multijugador IS NULL)
+                               OR
+                           (id_tipo = 2 AND plataforma IS NOT NULL AND multijugador IS NOT NULL
+                               AND director IS NULL AND duracion IS NULL))
 ) auto_increment=10000;
 
 CREATE TABLE encargado (
@@ -40,6 +49,10 @@ CREATE TABLE encargado (
                            dv CHAR(1) NOT NULL,
                            correo VARCHAR(150) NOT NULL,
                            PRIMARY KEY (id_encargado),
+                           CONSTRAINT ck_encargado_nombre CHECK (CHAR_LENGTH(TRIM(nombre)) > 0 AND CHAR_LENGTH(TRIM(apellido)) > 0),
+                           CONSTRAINT ck_encargado_run CHECK (run BETWEEN 1000000 AND 99999999),
+                           CONSTRAINT ck_encargado_dv CHECK (dv IN ('0','1','2','3','4','5','6','7','8','9','K')),
+                           CONSTRAINT ck_encargado_correo CHECK (correo LIKE '%_@_%._%' AND correo NOT LIKE '% %'),
                            UNIQUE KEY uk_encargado_run (run),
                            UNIQUE KEY uk_encargado_correo (correo),
                            UNIQUE KEY uk_encargado_nombre_apellido (nombre, apellido)
