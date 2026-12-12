@@ -8,8 +8,8 @@ public abstract class Media implements Valorizable {
     public static final int ID_TIPO_JUEGO = 2;
     public static final int ID_MINIMO = 10000;
     public static final int ANIO_MINIMO = 1900;
-    public static final int ANIO_MAXIMO = 2015;
-    public static final int COSTO_MINIMO = 0;
+    public static final int ANIO_MAXIMO = 2009;
+    public static final int COSTO_MINIMO = 1000;
     public static final int COSTO_MAXIMO = 500000;
     public static final int LARGO_MAXIMO_TEXTO = 100;
 

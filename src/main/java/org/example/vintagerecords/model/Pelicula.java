@@ -2,7 +2,7 @@ package org.example.vintagerecords.model;
 
 public class Pelicula extends Media {
 
-    public static final int DURACION_MINIMA = 1;
+    public static final int DURACION_MINIMA = 30;
     public static final int DURACION_MAXIMA = 600;
 
     private String director;
