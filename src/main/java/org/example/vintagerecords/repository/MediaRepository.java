@@ -108,4 +108,17 @@ public class MediaRepository {
         return dao.contarActivosPorEncargado(IdEncargado,IdExcluido);
     }
 
+    public double calcularTotal(ObservableList<Media> listaMaestra,boolean incluirNoVendido){
+        double total=0;
+        for (Media entry:listaMaestra){
+            if (incluirNoVendido){
+                total+=entry.getPrecioVenta();
+            }else if(entry.getEstado().equalsIgnoreCase("Vendido")){
+                total+=entry.getPrecioVenta();
+            }
+        }
+        return total;
+    };
+
+
 }

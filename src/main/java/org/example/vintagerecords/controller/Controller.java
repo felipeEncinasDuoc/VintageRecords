@@ -144,6 +144,10 @@ public class Controller {
     public void poblarEstados(){
 
         cbEstado.getItems().setAll("Encargado","Recibido","En restauración","En venta","Vendido");
+        if (!editando){
+            cbEstado.getSelectionModel().selectFirst();
+            cbEstado.setDisable(true);
+        }
 
     }
 
@@ -182,16 +186,8 @@ public class Controller {
 
     @FXML
     public void calcularTotal(){
-        double totalProyectado=0;
-        double total=0;
-        for (Media entry:listaMaestra){
-            totalProyectado+=entry.getPrecioVenta();
-            if (entry.getEstado().equalsIgnoreCase("Vendido")){
-                total+=entry.getPrecioVenta();
-            }
-        }
-        lblGananciaProyectada.setText(String.valueOf(totalProyectado));
-        lblGanancia.setText(String.valueOf(total));
+        lblGananciaProyectada.setText(String.valueOf(mediaRepository.calcularTotal(listaMaestra,true)));
+        lblGanancia.setText(String.valueOf(mediaRepository.calcularTotal(listaMaestra,false)));
     };
 
     @FXML
@@ -334,6 +330,7 @@ public class Controller {
             cbEstado.getItems().setAll("Vendido");
         }
         cbEstado.getSelectionModel().selectFirst();
+        cbEstado.setDisable(false);
     }
 
     @FXML
@@ -394,9 +391,9 @@ public class Controller {
     private void cancelarEdicion(){
         btnEditar.setText("Editar");
         limpiarCampos();
+        editando=false;
         poblarEstados();
         registroEnEdicion=null;
-        editando=false;
         deshabilitarEncargados(0);
     }
 
