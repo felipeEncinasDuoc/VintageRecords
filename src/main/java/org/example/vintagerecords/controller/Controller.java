@@ -14,6 +14,9 @@ import org.example.vintagerecords.model.*;
 import org.example.vintagerecords.repository.EncargadoRepository;
 import org.example.vintagerecords.repository.MediaRepository;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class Controller {
     @FXML
     private TextField txtTitulo,txtAnno,txtPrecioCosto,txtDirector,txtDuracion;
@@ -74,6 +77,7 @@ public class Controller {
         try {
 
             cbEncargados.setItems(FXCollections.observableArrayList(encargadoRepository.listarEncargados()));
+            deshabilitarEncargados(0);
 
         } catch (PersistenciaException e) {
             mensaje(e.getMessage(),true);
@@ -228,6 +232,7 @@ public class Controller {
                     mediaRepository.guardar(nuevoIngreso);
                     mensaje("Película: "+nuevoIngreso.getTitulo()+" agregada con exito.",false);
                     System.out.println("Película: "+nuevoIngreso.getTitulo()+" agregada con exito.");
+
                 }else{
 
                     nuevoIngreso.setId(registroEnEdicion.getId());
@@ -236,6 +241,7 @@ public class Controller {
                     btnEditar.setText("Editar");
                     mensaje("Película: "+nuevoIngreso.getTitulo()+" actualizada con exito.",false);
                     System.out.println("Pelicula: "+nuevoIngreso.getTitulo()+" actualizada con exito.");
+
                 }
 
         }else if(cbTipo.getValue().equalsIgnoreCase("Juego")){
@@ -257,6 +263,7 @@ public class Controller {
                     mediaRepository.guardar(nuevoIngreso);
                     mensaje("Juego: "+nuevoIngreso.getTitulo()+" agregado con exito.",false);
                     System.out.println("Juego: "+nuevoIngreso.getTitulo()+" agregado con exito.");
+
                 }else{
                     nuevoIngreso.setId(registroEnEdicion.getId());
                     mediaRepository.guardar(nuevoIngreso);
@@ -264,6 +271,7 @@ public class Controller {
                     btnEditar.setText("Editar");
                     mensaje("Juego: "+nuevoIngreso.getTitulo()+" actualizado con exito.",false);
                     System.out.println("Juego: "+nuevoIngreso.getTitulo()+" actualizado con exito.");
+
                 }
 
         }else{
@@ -271,19 +279,23 @@ public class Controller {
             System.out.println("Tipo invalido");
             return;
             }
-        } catch (ValidacionException|PersistenciaException|NumberFormatException e) {
+        limpiarCampos();
+        poblarEstados();
+        btnAgregar.setText("Agregar");
+        } catch (ValidacionException|PersistenciaException e) {
                 mensaje(e.getMessage(),true);
                 System.out.println(e.getMessage());
+        }catch (NumberFormatException e){
+            mensaje("Año, precio y duracion no pueden estar vacios ni contener valores no numericos",true);
         }
         editando=false;
+        deshabilitarEncargados(0);
         if (buscando){
             buscar(); //restaura la busqueda
         }else{
             cargarTabla();
         }
-        poblarEstados();
-        limpiarCampos();
-        btnAgregar.setText("Agregar");
+
 
     }
 
@@ -292,6 +304,7 @@ public class Controller {
         if (editando){
             cancelarEdicion();
             editando=false;
+            deshabilitarEncargados(0);
             return;
         }
         registroEnEdicion=tblTablaInventario.getSelectionModel().getSelectedItem();
@@ -309,6 +322,7 @@ public class Controller {
         txtPrecioCosto.setText(String.valueOf(registroEnEdicion.getPrecioCosto()));
         txtAnno.setText(String.valueOf(registroEnEdicion.getAnio()));
         cbTipo.getSelectionModel().select(registroEnEdicion.getTipo());
+        deshabilitarEncargados(registroEnEdicion.getId());
         cbEncargados.getSelectionModel().select(registroEnEdicion.getNombreEncargado());
         if (registroEnEdicion instanceof Pelicula){
             txtDirector.setText(((Pelicula) registroEnEdicion).getDirector());
@@ -394,6 +408,7 @@ public class Controller {
         poblarEstados();
         registroEnEdicion=null;
         editando=false;
+        deshabilitarEncargados(0);
     }
 
     @FXML
@@ -431,4 +446,54 @@ public class Controller {
             return true;
         }
     }
+
+    private void deshabilitarEncargados(int idExcluido) {
+        final int LIMITE_ACTIVOS = 4; // Ajusta a tu límite máximo por encargado
+        Set<String> encargadosSinCupo = new HashSet<>();
+        // idExcluido es 0 si no se esta editando (!editando)
+        for (String nombreCompleto : cbEncargados.getItems()) {
+            try {
+                // buscamos el Encargado usando el String del ComboBox
+                Encargado enc = encargadoRepository.encontrarEncargadoPorNombre(nombreCompleto);
+
+                if (enc != null) {
+                    // pasamos su ID  y el idExcluido
+                    int carga = mediaRepository.contarCargaPorEncargado(enc.getIdEncargado(), idExcluido);
+
+                    if (carga >= LIMITE_ACTIVOS) {
+                        encargadosSinCupo.add(nombreCompleto);
+                    }
+                }
+            } catch (PersistenciaException e) {
+                mensaje(e.getMessage(), true);
+                break;
+            }
+        }
+
+        // aplicar el grayout en las celdas del cb
+        cbEncargados.setCellFactory(lv -> new ListCell<String>() {
+            @Override
+            protected void updateItem(String nombre, boolean empty) {
+                super.updateItem(nombre, empty);
+                if (empty || nombre == null) {
+                    setText(null);
+                    setDisable(false);
+                    setStyle("");
+                } else {
+                    boolean sinCupo = encargadosSinCupo.contains(nombre);
+                    if (sinCupo) {
+                        setText(nombre + " (Sin cupo)");
+                        setDisable(true);
+                        setStyle("-fx-text-fill: #888888; -fx-opacity: 0.5; -fx-font-style: italic;");
+                    } else {
+                        setText(nombre);
+                        setDisable(false);
+                        setStyle("");
+                    }
+                }
+            }
+        });
+    }
+
+
 }

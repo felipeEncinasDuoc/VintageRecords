@@ -97,4 +97,8 @@ public class MediaRepository {
         return listaFiltrada;
     }
 
+    public int contarCargaPorEncargado(int IdEncargado, int IdExcluido) throws PersistenciaException {
+        return dao.contarActivosPorEncargado(IdEncargado,IdExcluido);
+    }
+
 }
