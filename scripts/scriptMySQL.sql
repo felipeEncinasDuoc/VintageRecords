@@ -1,8 +1,7 @@
-ALTER USER 'root'@'localhost' IDENTIFIED BY 'root';
-FLUSH PRIVILEGES;
-
-	create database vintage_records;
-	use vintage_records;
+SET NAMES utf8mb4;
+DROP DATABASE IF EXISTS vintage_records;
+CREATE DATABASE vintage_records CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE vintage_records;
 
 
 CREATE TABLE tipo_media (
@@ -46,10 +45,8 @@ CREATE TABLE encargado (
                            UNIQUE KEY uk_encargado_nombre_apellido (nombre, apellido)
 );
 
-ALTER TABLE media add constraint fk_id_tipo foreign key(ID_TIPO)references TIPO_MEDIA(id_tipo);
+ALTER TABLE media add constraint fk_id_tipo FOREIGN KEY (id_tipo) REFERENCES tipo_media(id_tipo);
 ALTER TABLE media add constraint fk_id_encargado FOREIGN KEY(id_encargado) REFERENCES encargado (id_encargado);
-
-USE vintage_records;
 
 -- INSERTS OPCIONALES DE PRUEBA
 
@@ -105,4 +102,3 @@ INSERT INTO media (titulo, anio, caja_original, precio_costo, estado, id_tipo, d
                                                                                                                                                ('Shadow of the Colossus', 2005, TRUE, 28000, 'En venta', 2, NULL, NULL, 'PlayStation 2', FALSE, 5),
                                                                                                                                                ('Halo: Combat Evolved', 2001, TRUE, 20000, 'En venta', 2, NULL, NULL, 'Xbox', TRUE, 5),
                                                                                                                                                ('Super Smash Bros. Melee', 2001, TRUE, 42000, 'En restauración', 2, NULL, NULL, 'GameCube', TRUE, 6);
-
