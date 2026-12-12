@@ -1,16 +1,70 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.VBox?>
-
 <?import javafx.scene.control.Button?>
-<VBox alignment="CENTER" spacing="20.0" xmlns:fx="http://javafx.com/fxml"
-      fx:controller="org.example.vintagerecords.controller.Controller">
-    <padding>
-        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0"/>
-    </padding>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.text.Font?>
 
-    <Label fx:id="welcomeText"/>
-    <Button text="Hello!" onAction="#onHelloButtonClick"/>
-</VBox>
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="520.0" prefWidth="1024.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.vintagerecords.controller.Controller">
+   <children>
+      <TableView fx:id="tblTablaInventario" layoutX="377.0" layoutY="104.0" prefHeight="328.0" prefWidth="630.0">
+         <columns>
+            <TableColumn fx:id="clId" prefWidth="52.79998779296875" text="ID" />
+            <TableColumn fx:id="clTitulo" prefWidth="85.60003662109375" text="Titulo" />
+            <TableColumn fx:id="clTipo" prefWidth="48.00006103515625" text="Tipo" />
+            <TableColumn fx:id="clAnno" prefWidth="56.0" text="Año" />
+            <TableColumn fx:id="clPrecioCosto" prefWidth="79.20001220703125" text="Precio Costo" />
+            <TableColumn fx:id="clPrecioVenta" prefWidth="90.39996337890625" text="Precio Venta" />
+            <TableColumn fx:id="clEncargado" prefWidth="133.60003662109375" text="Encargado" />
+            <TableColumn fx:id="clEstado" prefWidth="84.7999267578125" text="Estado" />
+         </columns>
+      </TableView>
+      <Label layoutX="15.0" layoutY="14.0" prefHeight="52.0" prefWidth="544.0" text="Vintage Records - Administrador de inventario">
+         <font>
+            <Font name="System Bold" size="24.0" />
+         </font>
+      </Label>
+      <Label layoutX="25.0" layoutY="78.0" text="Info de producto" />
+      <Label layoutX="25.0" layoutY="109.0" text="Titulo" />
+      <Label layoutX="191.0" layoutY="109.0" text="Tipo" />
+      <Label layoutX="24.0" layoutY="168.0" text="Año de lanzamiento" />
+      <Label layoutX="188.0" layoutY="168.0" text="Precio costo (CLP)" />
+      <CheckBox fx:id="chkEmpaque" layoutX="26.0" layoutY="250.0" mnemonicParsing="false" text="Empaque original" />
+      <TextField fx:id="txtTitulo" layoutX="24.0" layoutY="132.0" prefHeight="26.0" prefWidth="150.0" promptText="Titulo del item" />
+      <TextField fx:id="txtAnno" layoutX="25.0" layoutY="190.0" prefHeight="26.0" prefWidth="129.0" promptText="ej: 1996" />
+      <TextField fx:id="txtPrecioCosto" layoutX="190.0" layoutY="190.0" prefHeight="26.0" prefWidth="150.0" promptText="ej: 21990" />
+      <ComboBox fx:id="cbTipo" layoutX="191.0" layoutY="132.0" onAction="#cambiarTipo" prefWidth="150.0" promptText="Tipo de Media" />
+      <Separator layoutX="4.0" layoutY="277.0" prefHeight="18.0" prefWidth="342.0" />
+      <Label layoutX="26.0" layoutY="295.0" text="Plataforma" />
+      <CheckBox fx:id="chkMultijugador" layoutX="203.0" layoutY="320.0" mnemonicParsing="false" text="Posee multijugador" />
+      <Label layoutX="26.0" layoutY="359.0" text="Director" />
+      <Label layoutX="192.0" layoutY="359.0" text="Duracion (minutos)" />
+      <TextField fx:id="txtDirector" layoutX="25.0" layoutY="389.0" promptText="Nombre del director" />
+      <TextField fx:id="txtDuracion" layoutX="191.0" layoutY="389.0" promptText="ej: 124" />
+      <Button fx:id="btnAgregar" layoutX="179.0" layoutY="439.0" mnemonicParsing="false" onAction="#agregar" text="Agregar" />
+      <Button fx:id="btnEditar" layoutX="385.0" layoutY="439.0" mnemonicParsing="false" onAction="#editar" text="Editar seleccionado" />
+      <Button fx:id="btnEliminar" layoutX="532.0" layoutY="439.0" mnemonicParsing="false" onAction="#eliminar" text="Eliminar" />
+      <Separator layoutY="350.0" prefHeight="2.0" prefWidth="375.0" />
+      <Label layoutX="190.0" layoutY="224.0" text="Estado:" />
+      <ComboBox fx:id="cbEstado" layoutX="190.0" layoutY="246.0" prefWidth="150.0" promptText="Estado Inicial" />
+      <Label fx:id="lblMensaje" layoutX="34.0" layoutY="480.0" />
+      <Label layoutX="763.0" layoutY="443.0" text="Ganancia:" />
+      <Label layoutX="706.0" layoutY="465.0" text="Ganancia  Proyectada" />
+      <Label fx:id="lblGanancia" layoutX="835.0" layoutY="443.0" text="0" />
+      <Label fx:id="lblGananciaProyectada" layoutX="836.0" layoutY="465.0" text="0" />
+      <TextField fx:id="txtBusqueda" layoutX="580.0" layoutY="40.0" promptText="ej: titulo, 2, director" />
+      <ComboBox fx:id="cbFiltros" layoutX="740.0" layoutY="40.0" prefWidth="150.0" />
+      <Label layoutX="580.0" layoutY="14.0" text="Buscar por palabra o ID" />
+      <Label layoutX="740.0" layoutY="14.0" text="Filtro" />
+      <Button fx:id="btnBuscar" layoutX="580.0" layoutY="74.0" mnemonicParsing="false" onAction="#buscar" text="Buscar" />
+      <Button fx:id="btnLimpiarFiltros" layoutX="643.0" layoutY="74.0" mnemonicParsing="false" onAction="#limpiarFiltros" text="Limpiar Filtros" />
+      <ComboBox fx:id="cbPlataforma" layoutX="24.0" layoutY="316.0" prefWidth="150.0" promptText="ej: Super Nintendo" />
+      <ComboBox fx:id="cbEncargados" layoutX="24.0" layoutY="439.0" prefWidth="150.0" promptText="Encargado" />
+   </children>
+</AnchorPane>
