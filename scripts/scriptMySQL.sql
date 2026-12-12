@@ -57,12 +57,12 @@ INSERT INTO tipo_media (id_tipo, desc_tipo) VALUES
 
 -- 2. Encargados (6 registros)
 INSERT INTO encargado (id_encargado, nombre, apellido, run, dv, correo) VALUES
-                                                                            (1, 'Camila', 'Soto', 18456321, '8', 'camila.soto@vintagerecords.cl'),
-                                                                            (2, 'Mateo', 'Rojas', 17890456, '4', 'mateo.rojas@vintagerecords.cl'),
-                                                                            (3, 'Valentina', 'Muñoz', 19234567, 'K', 'valentina.munoz@vintagerecords.cl'),
-                                                                            (4, 'Sebastián', 'Vargas', 16543210, '9', 'sebastian.vargas@vintagerecords.cl'),
-                                                                            (5, 'Francisca', 'Silva', 20123456, '2', 'francisca.silva@vintagerecords.cl'),
-                                                                            (6, 'Diego', 'Contreras', 19876543, '5', 'diego.contreras@vintagerecords.cl');
+                                                                            (1, 'Camila', 'Soto', 18456321, '5', 'camila.soto@vintagerecords.cl'),
+                                                                            (2, 'Mateo', 'Rojas', 17890456, '6', 'mateo.rojas@vintagerecords.cl'),
+                                                                            (3, 'Valentina', 'Muñoz', 19234567, '7', 'valentina.munoz@vintagerecords.cl'),
+                                                                            (4, 'Sebastián', 'Vargas', 16543210, 'K', 'sebastian.vargas@vintagerecords.cl'),
+                                                                            (5, 'Francisca', 'Silva', 20123456, '5', 'francisca.silva@vintagerecords.cl'),
+                                                                            (6, 'Diego', 'Contreras', 19876543, '0', 'diego.contreras@vintagerecords.cl');
 
 -- 3. Películas (15 registros, id_tipo = 1 | Margen de 2 respecto al límite de 17)
 INSERT INTO media (titulo, anio, caja_original, precio_costo, estado, id_tipo, director, duracion, plataforma, multijugador, id_encargado) VALUES
