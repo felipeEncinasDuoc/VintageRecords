@@ -76,12 +76,7 @@ public class Controller {
 
     @FXML public void initialize(){
         cbTipo.getItems().addAll("Película","Juego");
-        try {
-            cbEncargados.setItems(FXCollections.observableArrayList(poblarEncargados(null)));
-            cbEncargados.getSelectionModel().selectFirst();
-        } catch (PersistenciaException e) {
-            mensaje(e.getMessage(),true);
-        }
+        poblarEncargados(null);
         cbFiltros.getItems().setAll("<Cualquiera>","Película","Juego");
         cbFiltros.getSelectionModel().select("<Cualquiera>");
         cbPlataforma.getItems().setAll(new Juego().getPlataformasDisponibles());
@@ -269,12 +264,7 @@ public class Controller {
             btnAgregar.setText("Agregar");
             editando = false;
 
-            try {//reestablecer encargados disponibles, y actualiza disponibilidad ya que es un fetch nuevo de DB
-                cbEncargados.setItems(FXCollections.observableArrayList(poblarEncargados(null)));
-                cbEncargados.getSelectionModel().selectFirst();
-            } catch (PersistenciaException e) {
-                mensaje(e.getMessage(),true);
-            }
+            poblarEncargados(null);
 
             if (buscando) {
                 buscar();
@@ -314,13 +304,7 @@ public class Controller {
         txtAnno.setText(String.valueOf(registroEnEdicion.getAnio()));
         cbTipo.getSelectionModel().select(registroEnEdicion.getTipo());
 
-        try { //actualiza encargados disponibles para incluir el encargado actual del registro en edicion (permite reasgianr y mantener)
-            cbEncargados.setItems(FXCollections.observableArrayList(poblarEncargados(registroEnEdicion)));
-            cbEncargados.getSelectionModel().selectFirst();
-
-        } catch (PersistenciaException e) {
-            mensaje(e.getMessage(),true);
-        }
+        poblarEncargados(registroEnEdicion);
         cbEncargados.getSelectionModel().select(registroEnEdicion.getNombreEncargado());
         if (registroEnEdicion instanceof Pelicula){
             txtDirector.setText(((Pelicula) registroEnEdicion).getDirector());
@@ -351,13 +335,15 @@ public class Controller {
         Media target=tblTablaInventario.getSelectionModel().getSelectedItem();
         try {
             mediaRepository.eliminar(target.getId());
+            mensaje(target.getTitulo()+" eliminado con exito.", false);
+
             if (buscando){
                 buscar(); //restaura la busqueda
             }else{
                 cargarTabla();
             }
         } catch (PersistenciaException e) {
-            System.out.println(e.getMessage());;
+            mensaje(e.getMessage(), true);
         }
     }
 
@@ -403,16 +389,12 @@ public class Controller {
 
     private void cancelarEdicion(){
         btnEditar.setText("Editar");
+        btnAgregar.setText("Agregar");
         limpiarCampos();
         editando=false;
         poblarEstados();
         registroEnEdicion=null;
-        try { //restablece la lista de encargados disponibles actual
-            cbEncargados.setItems(FXCollections.observableArrayList(poblarEncargados(null)));
-            cbEncargados.getSelectionModel().selectFirst();
-        } catch (PersistenciaException e) {
-            mensaje(e.getMessage(),true);
-        }
+        poblarEncargados(null);
     }
 
     @FXML
@@ -452,22 +434,36 @@ public class Controller {
     }
 
 
-    public List<String> poblarEncargados(Media mediaEnEdicion) throws PersistenciaException {
-        List<String> listaEncargados=encargadoRepository.listarEncargados();
-        List<String> encargadosDisponibles=new ArrayList<>();
-        int idMediaEnEdicion=0;
-        if (mediaEnEdicion!=null){
-            idMediaEnEdicion=mediaEnEdicion.getId();
+    public void poblarEncargados(Media mediaEnEdicion) {
+
+        try{
+            List<String> listaEncargados=encargadoRepository.listarEncargados();
+            List<String> encargadosDisponibles=new ArrayList<>();
+            int idMediaEnEdicion=0;
+            if (mediaEnEdicion!=null){
+                idMediaEnEdicion=mediaEnEdicion.getId();
+            }
+
+            for (String encargado:listaEncargados){
+                if(mediaRepository.contarCargaPorEncargado(encargadoRepository.encontrarEncargadoPorNombre(encargado)
+                        .getIdEncargado(),idMediaEnEdicion)<4
+                ){
+                    encargadosDisponibles.add(encargado);
+                }
+            }
+            cbEncargados.setItems(FXCollections.observableArrayList(encargadosDisponibles));
+
+            if (mediaEnEdicion != null && mediaEnEdicion.getEncargado() != null) {
+                cbEncargados.setValue(mediaEnEdicion.getEncargado().getNombreCompleto());
+            } else {
+                cbEncargados.getSelectionModel().selectFirst();
+            }
+
+        } catch (PersistenciaException e) {
+            mensaje(e.getMessage(),true);
         }
 
-        for (String encargado:listaEncargados){
-            if(mediaRepository.contarCargaPorEncargado(encargadoRepository.encontrarEncargadoPorNombre(encargado)
-                        .getIdEncargado(),idMediaEnEdicion)<4
-                    ){
-                encargadosDisponibles.add(encargado);
-            }
-        }
-        return encargadosDisponibles;
+
     }
 
 
