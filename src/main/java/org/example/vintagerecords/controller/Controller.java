@@ -14,7 +14,9 @@ import org.example.vintagerecords.model.*;
 import org.example.vintagerecords.repository.EncargadoRepository;
 import org.example.vintagerecords.repository.MediaRepository;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public class Controller {
@@ -75,10 +77,8 @@ public class Controller {
     @FXML public void initialize(){
         cbTipo.getItems().addAll("Película","Juego");
         try {
-
-            cbEncargados.setItems(FXCollections.observableArrayList(encargadoRepository.listarEncargados()));
-            deshabilitarEncargados(0);
-
+            cbEncargados.setItems(FXCollections.observableArrayList(poblarEncargados(null)));
+            cbEncargados.getSelectionModel().selectFirst();
         } catch (PersistenciaException e) {
             mensaje(e.getMessage(),true);
         }
@@ -268,7 +268,14 @@ public class Controller {
             poblarEstados();
             btnAgregar.setText("Agregar");
             editando = false;
-            deshabilitarEncargados(0);
+
+            try {//reestablecer encargados disponibles, y actualiza disponibilidad ya que es un fetch nuevo de DB
+                cbEncargados.setItems(FXCollections.observableArrayList(poblarEncargados(null)));
+                cbEncargados.getSelectionModel().selectFirst();
+            } catch (PersistenciaException e) {
+                mensaje(e.getMessage(),true);
+            }
+
             if (buscando) {
                 buscar();
             } else {
@@ -289,7 +296,6 @@ public class Controller {
         if (editando){
             cancelarEdicion();
             editando=false;
-            deshabilitarEncargados(0);
             return;
         }
         registroEnEdicion=tblTablaInventario.getSelectionModel().getSelectedItem();
@@ -307,7 +313,14 @@ public class Controller {
         txtPrecioCosto.setText(String.valueOf(registroEnEdicion.getPrecioCosto()));
         txtAnno.setText(String.valueOf(registroEnEdicion.getAnio()));
         cbTipo.getSelectionModel().select(registroEnEdicion.getTipo());
-        deshabilitarEncargados(registroEnEdicion.getId());
+
+        try { //actualiza encargados disponibles para incluir el encargado actual del registro en edicion (permite reasgianr y mantener)
+            cbEncargados.setItems(FXCollections.observableArrayList(poblarEncargados(registroEnEdicion)));
+            cbEncargados.getSelectionModel().selectFirst();
+
+        } catch (PersistenciaException e) {
+            mensaje(e.getMessage(),true);
+        }
         cbEncargados.getSelectionModel().select(registroEnEdicion.getNombreEncargado());
         if (registroEnEdicion instanceof Pelicula){
             txtDirector.setText(((Pelicula) registroEnEdicion).getDirector());
@@ -394,7 +407,12 @@ public class Controller {
         editando=false;
         poblarEstados();
         registroEnEdicion=null;
-        deshabilitarEncargados(0);
+        try { //restablece la lista de encargados disponibles actual
+            cbEncargados.setItems(FXCollections.observableArrayList(poblarEncargados(null)));
+            cbEncargados.getSelectionModel().selectFirst();
+        } catch (PersistenciaException e) {
+            mensaje(e.getMessage(),true);
+        }
     }
 
     @FXML
@@ -433,52 +451,23 @@ public class Controller {
         }
     }
 
-    private void deshabilitarEncargados(int idExcluido) {
-        final int LIMITE_ACTIVOS = 4; // Ajusta a tu límite máximo por encargado
-        Set<String> encargadosSinCupo = new HashSet<>();
-        // idExcluido es 0 si no se esta editando (!editando)
-        for (String nombreCompleto : cbEncargados.getItems()) {
-            try {
-                // buscamos el Encargado usando el String del ComboBox
-                Encargado enc = encargadoRepository.encontrarEncargadoPorNombre(nombreCompleto);
 
-                if (enc != null) {
-                    // pasamos su ID  y el idExcluido
-                    int carga = mediaRepository.contarCargaPorEncargado(enc.getIdEncargado(), idExcluido);
-
-                    if (carga >= LIMITE_ACTIVOS) {
-                        encargadosSinCupo.add(nombreCompleto);
-                    }
-                }
-            } catch (PersistenciaException e) {
-                mensaje(e.getMessage(), true);
-                break;
-            }
+    public List<String> poblarEncargados(Media mediaEnEdicion) throws PersistenciaException {
+        List<String> listaEncargados=encargadoRepository.listarEncargados();
+        List<String> encargadosDisponibles=new ArrayList<>();
+        int idMediaEnEdicion=0;
+        if (mediaEnEdicion!=null){
+            idMediaEnEdicion=mediaEnEdicion.getId();
         }
 
-        // aplicar el grayout en las celdas del cb
-        cbEncargados.setCellFactory(lv -> new ListCell<String>() {
-            @Override
-            protected void updateItem(String nombre, boolean empty) {
-                super.updateItem(nombre, empty);
-                if (empty || nombre == null) {
-                    setText(null);
-                    setDisable(false);
-                    setStyle("");
-                } else {
-                    boolean sinCupo = encargadosSinCupo.contains(nombre);
-                    if (sinCupo) {
-                        setText(nombre + " (Sin cupo)");
-                        setDisable(true);
-                        setStyle("-fx-text-fill: #888888; -fx-opacity: 0.5; -fx-font-style: italic;");
-                    } else {
-                        setText(nombre);
-                        setDisable(false);
-                        setStyle("");
-                    }
-                }
+        for (String encargado:listaEncargados){
+            if(mediaRepository.contarCargaPorEncargado(encargadoRepository.encontrarEncargadoPorNombre(encargado)
+                        .getIdEncargado(),idMediaEnEdicion)<4
+                    ){
+                encargadosDisponibles.add(encargado);
             }
-        });
+        }
+        return encargadosDisponibles;
     }
 
 
