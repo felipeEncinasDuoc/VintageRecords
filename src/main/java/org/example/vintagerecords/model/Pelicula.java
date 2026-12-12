@@ -57,6 +57,13 @@ public class Pelicula extends Media {
     }
 
     @Override
+    public void validarCompleto() throws ValidacionException {
+        super.validarCompleto();
+        setDirector(director);
+        setDuracion(duracion);
+    }
+
+    @Override
     public double calcularPrecioBase() {
         return getPrecioCosto() * 1.25;
     }
