@@ -63,6 +63,12 @@ public class Juego extends Media {
     }
 
     @Override
+    public void validarCompleto() throws ValidacionException {
+        super.validarCompleto();
+        setPlataforma(plataforma);
+    }
+
+    @Override
     public double calcularPrecioBase() {
         return getPrecioCosto() + 10000;
     }

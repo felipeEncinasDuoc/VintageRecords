@@ -34,6 +34,10 @@ public class MediaRepository {
     }
 
     public void guardar(Media media) throws PersistenciaException, ValidacionException {
+        if (media == null) {
+            throw new ValidacionException("No hay ningún ítem para guardar");
+        }
+        media.validarCompleto();
         validarCargaEncargado(media);
         if (media.getId() == 0) {
             dao.insertar(media);
@@ -51,6 +55,9 @@ public class MediaRepository {
         Encargado encargado = media.getEncargado();
         if (encargado == null) {
             throw new ValidacionException("Debe seleccionar un encargado de restauración");
+        }
+        if (encargado.getIdEncargado() <= 0) {
+            throw new ValidacionException("El encargado seleccionado no está registrado en el sistema");
         }
         if (media.getEstado().equals(Estado.VENDIDO.toString())) {
             return;

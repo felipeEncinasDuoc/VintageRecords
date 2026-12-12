@@ -38,7 +38,9 @@ public abstract class Media implements Valorizable {
         setEstado(estado);
     }
 
+    // Un ítem recién creado siempre parte en el primer estado (regla C6)
     public Media() {
+        this.estado = Estado.ENCARGADO;
     }
 
     public abstract String getTipo();
@@ -99,7 +101,7 @@ public abstract class Media implements Valorizable {
     }
 
     public String getEstado() {
-        return estado.toString();
+        return estado == null ? "" : estado.toString();
     }
 
     public void setEstado(Estado estado) throws ValidacionException {
@@ -123,6 +125,16 @@ public abstract class Media implements Valorizable {
     // Texto para la columna "Encargado" de la tabla
     public String getNombreEncargado() {
         return encargado == null ? "" : encargado.getNombreCompleto();
+    }
+
+    // Revisa que el ítem esté completo y válido antes de guardarlo.
+    // Sirve para los objetos creados con el constructor vacío, donde algún setter pudo no llamarse.
+    public void validarCompleto() throws ValidacionException {
+        setTitulo(titulo);
+        setAnio(anio);
+        setPrecioCosto(precioCosto);
+        setEstado(estado);
+        setEncargado(encargado);
     }
 
     public int getPrecioVenta() {
