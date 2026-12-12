@@ -34,8 +34,8 @@ public class MediaDao implements MetodosDao {
                 lista.add(crearMedia(rs));
             }
         } catch (SQLException e) {
-            System.out.println("No se pudieron cargar los ítems desde la base de datos"+e.getMessage());
-            throw new PersistenciaException("No se pudieron cargar los ítems desde la base de datos", e);
+            System.out.println("No se pudieron cargar los ítems desde la base de datos "+e.getMessage());
+            throw new PersistenciaException("No se pudieron cargar los ítems desde la base de datos ", e);
         } catch (ValidacionException e) {
             System.out.println("Hay datos inválidos en la base de datos: " + e.getMessage());
             throw new PersistenciaException("Hay datos inválidos en la base de datos: " + e.getMessage(), e);
@@ -106,7 +106,7 @@ public class MediaDao implements MetodosDao {
 
     private void asignarDatos(PreparedStatement ps, Media media) throws SQLException, PersistenciaException {
         if (media.getEncargado() == null) {
-            throw new PersistenciaException("El ítem no tiene un encargado de restauración asignado");
+            throw new PersistenciaException("El ítem no tiene un encargado asignado");
         }
         ps.setString(1, media.getTitulo());
         ps.setInt(2, media.getAnio());
@@ -174,4 +174,6 @@ public class MediaDao implements MetodosDao {
         media.setEncargado(EncargadoDao.crearEncargado(rs));
         return media;
     }
+
+
 }

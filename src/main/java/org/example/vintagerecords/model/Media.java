@@ -115,7 +115,7 @@ public abstract class Media implements Valorizable {
 
     public void setEncargado(Encargado encargado) throws ValidacionException {
         if (encargado == null) {
-            throw new ValidacionException("Debe seleccionar un encargado de restauración");
+            throw new ValidacionException("Debe seleccionar un encargado del producto");
         }
         this.encargado = encargado;
     }
