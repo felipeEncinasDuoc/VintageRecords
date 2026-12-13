@@ -291,10 +291,12 @@ public class VintageRecordsController {
         }
         registroEnEdicion=tblTablaInventario.getSelectionModel().getSelectedItem();
         if (registroEnEdicion==null){
+            mensaje("Seleccione primero un item de la tabla para editarlo",true);
             System.out.println("Seleccione primero un item de la tabla para editarlo");
             return;
         }
         editando=true;
+        mensaje("Editando "+registroEnEdicion.getTitulo(),false);
         btnEditar.setText("Cancelar Edicion");
         cbEstado.getItems().clear();
 

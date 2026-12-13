@@ -25,7 +25,7 @@
             <TableColumn fx:id="clEstado" prefWidth="84.7999267578125" text="Estado" />
          </columns>
       </TableView>
-      <Label layoutX="15.0" layoutY="14.0" prefHeight="52.0" prefWidth="544.0" text="Vintage Records - Administrador de inventario">
+      <Label layoutX="15.0" layoutY="14.0" prefHeight="52.0" prefWidth="544.0" text="VintageRecords - Administrador de inventario">
          <font>
             <Font name="System Bold" size="24.0" />
          </font>
@@ -58,7 +58,7 @@
       <Label layoutX="706.0" layoutY="465.0" text="Ganancia  Proyectada" />
       <Label fx:id="lblGanancia" layoutX="835.0" layoutY="443.0" text="0" />
       <Label fx:id="lblGananciaProyectada" layoutX="836.0" layoutY="465.0" text="0" />
-      <TextField fx:id="txtBusqueda" layoutX="580.0" layoutY="40.0" promptText="ej: titulo, 2, director" />
+      <TextField fx:id="txtBusqueda" layoutX="580.0" layoutY="40.0" promptText="ej: titulo, 10002, director" />
       <ComboBox fx:id="cbFiltros" layoutX="740.0" layoutY="40.0" prefWidth="150.0" />
       <Label layoutX="580.0" layoutY="14.0" text="Buscar por palabra o ID" />
       <Label layoutX="740.0" layoutY="14.0" text="Filtro" />
