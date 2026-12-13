@@ -56,7 +56,7 @@ public class MediaRepository {
         if (encargado == null) {
             throw new ValidacionException("Debe seleccionar un encargado de restauración");
         }
-        if (encargado.getIdEncargado() <= 0) {
+        if (encargado.getIdEncargado() <= 0) { //validacion no aplica de momento, pero se deja por escalabilidad
             throw new ValidacionException("El encargado seleccionado no está registrado en el sistema");
         }
         if (media.getEstado().equals(Estado.VENDIDO.toString())) {

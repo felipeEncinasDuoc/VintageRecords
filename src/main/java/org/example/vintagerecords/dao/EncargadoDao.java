@@ -105,7 +105,7 @@ public class EncargadoDao implements MetodosEncargadoDao {
         }
     }
 
-    // Traduce el error de MySQL (1062 = valor duplicado) a un mensaje que entienda el usuario
+    // Traduce el error de a un mensaje que entienda el usuario
     private static String mensajeDeDuplicado(SQLException e) {
         String detalle = e.getMessage() == null ? "" : e.getMessage();
         if (e.getErrorCode() == 1062) {

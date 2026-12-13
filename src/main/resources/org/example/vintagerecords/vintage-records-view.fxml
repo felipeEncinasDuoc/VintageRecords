@@ -55,7 +55,7 @@
       <ComboBox fx:id="cbEstado" layoutX="190.0" layoutY="246.0" prefWidth="150.0" promptText="Estado Inicial" />
       <Label fx:id="lblMensaje" layoutX="34.0" layoutY="480.0" />
       <Label layoutX="763.0" layoutY="443.0" text="Ganancia:" />
-      <Label layoutX="706.0" layoutY="465.0" text="Ganancia  Proyectada" />
+      <Label layoutX="706.0" layoutY="465.0" text="Ganancia  proyectada" />
       <Label fx:id="lblGanancia" layoutX="835.0" layoutY="443.0" text="0" />
       <Label fx:id="lblGananciaProyectada" layoutX="836.0" layoutY="465.0" text="0" />
       <TextField fx:id="txtBusqueda" layoutX="580.0" layoutY="40.0" promptText="ej: titulo, 10002, director" />
