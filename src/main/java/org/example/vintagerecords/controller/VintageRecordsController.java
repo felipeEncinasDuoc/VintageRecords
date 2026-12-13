@@ -329,7 +329,12 @@ public class VintageRecordsController {
 
     @FXML
     public void eliminar(){
+
         Media target=tblTablaInventario.getSelectionModel().getSelectedItem();
+        if (target==null){
+            mensaje("Seleccione primero un item de la tabla para eliminarlo.", true);
+            return;
+        }
         try {
             mediaRepository.eliminar(target.getId());
             mensaje(target.getTitulo()+" eliminado con exito.", false);
