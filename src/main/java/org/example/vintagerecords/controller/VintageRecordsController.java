@@ -14,7 +14,9 @@ import org.example.vintagerecords.repository.EncargadoRepository;
 import org.example.vintagerecords.repository.MediaRepository;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class VintageRecordsController {
     @FXML
@@ -174,6 +176,7 @@ public class VintageRecordsController {
             mensaje(e.getMessage(),true);
         }
         calcularTotal();
+        tblTablaInventario.sort();
     }
 
     @FXML
@@ -274,6 +277,7 @@ public class VintageRecordsController {
         } catch (NumberFormatException e) {
             mensaje("Año, precio y duracion no pueden estar vacios ni contener valores no numericos", true);
         }
+        tblTablaInventario.sort();
     }
 
 
@@ -347,13 +351,22 @@ public class VintageRecordsController {
         } catch (PersistenciaException e) {
             mensaje(e.getMessage(), true);
         }
+        tblTablaInventario.sort();
+        if (editando){
+            poblarEncargados(registroEnEdicion);
+        }else{
+            poblarEncargados(null);
+        }
     }
 
     @FXML
     public void buscar() {
-        if (cbFiltros.getValue() != null && cbFiltros.getValue().equals("<Cualquiera>")
-                && (txtBusqueda.getText().isBlank()) || txtBusqueda.getText()==null) {
-            return;//saltamos al funcion si no hay parametro de busqueda
+        if ((cbFiltros.getValue() == null || cbFiltros.getValue().equals("<Cualquiera>"))
+                && (txtBusqueda.getText() == null || txtBusqueda.getText().isBlank())) {
+            buscando = false;
+            cargarTabla();
+            calcularTotal();
+            return; // restauramos la tabla completa y salimos
         }
         buscando=true;
         cargarTabla();
@@ -387,6 +400,7 @@ public class VintageRecordsController {
         cbFiltros.getSelectionModel().selectFirst();
         cbFiltros.getSelectionModel().selectFirst();
         cargarTabla();
+        tblTablaInventario.sort();
     }
 
     private void cancelarEdicion(){
@@ -437,36 +451,54 @@ public class VintageRecordsController {
 
 
     public void poblarEncargados(Media mediaEnEdicion) {
+        try {
+            List<String> listaEncargados = encargadoRepository.listarEncargados();
+            List<String> encargadosLlenos = new ArrayList<>();
 
-        try{
-            List<String> listaEncargados=encargadoRepository.listarEncargados();
-            List<String> encargadosDisponibles=new ArrayList<>();
-            int idMediaEnEdicion=0;
-            if (mediaEnEdicion!=null){
-                idMediaEnEdicion=mediaEnEdicion.getId();
-            }
+            int idMediaEnEdicion = (mediaEnEdicion != null) ? mediaEnEdicion.getId() : 0;
 
-            for (String encargado:listaEncargados){
-                if(mediaRepository.contarCargaPorEncargado(encargadoRepository.encontrarEncargadoPorNombre(encargado)
-                        .getIdEncargado(),idMediaEnEdicion)<4
-                ){
-                    encargadosDisponibles.add(encargado);
+            for (String nombre : listaEncargados) {
+                Encargado enc = encargadoRepository.encontrarEncargadoPorNombre(nombre);
+                if (enc != null && mediaRepository.contarCargaPorEncargado(enc.getIdEncargado(), idMediaEnEdicion) >= 4) {
+                    encargadosLlenos.add(nombre);
                 }
             }
-            cbEncargados.setItems(FXCollections.observableArrayList(encargadosDisponibles));
+
+            cbEncargados.setItems(FXCollections.observableArrayList(listaEncargados));
+
+            cbEncargados.setCellFactory(lv -> new ListCell<>() {
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                        setDisable(false);
+                        setStyle("");
+                    } else {
+                        setText(item);
+                        boolean lleno = encargadosLlenos.contains(item);
+                        setDisable(lleno);
+                        setStyle(lleno ? "-fx-text-fill: gray; -fx-opacity: 0.6;" : "");
+                    }
+                }
+            });
 
             if (mediaEnEdicion != null && mediaEnEdicion.getEncargado() != null) {
                 cbEncargados.setValue(mediaEnEdicion.getEncargado().getNombreCompleto());
             } else {
-                cbEncargados.getSelectionModel().selectFirst();
+                // Selecciona el primer encargado que no esté lleno
+                String primerDisponible = listaEncargados.stream()
+                        .filter(nombre -> !encargadosLlenos.contains(nombre))
+                        .findFirst()
+                        .orElse(null);
+                cbEncargados.setValue(primerDisponible);
             }
 
         } catch (PersistenciaException e) {
-            mensaje(e.getMessage(),true);
+            mensaje(e.getMessage(), true);
         }
-
-
     }
+
 
 
 }
