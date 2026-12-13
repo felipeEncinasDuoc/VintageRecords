@@ -61,7 +61,7 @@ CREATE TABLE encargado (
 ALTER TABLE media add constraint fk_id_tipo FOREIGN KEY (id_tipo) REFERENCES tipo_media(id_tipo);
 ALTER TABLE media add constraint fk_id_encargado FOREIGN KEY(id_encargado) REFERENCES encargado (id_encargado);
 
--- INSERTS OPCIONALES DE PRUEBA
+-- INSERTS. Los inserts de Media son opcionales. Los de tipo_media y encargado son necesarios para la funcionalidad.
 
 -- 1. Tipos de Media
 INSERT INTO tipo_media (id_tipo, desc_tipo) VALUES
