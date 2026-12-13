@@ -456,7 +456,6 @@ public class VintageRecordsController {
         try {
             List<String> listaEncargados = encargadoRepository.listarEncargados();
             List<String> encargadosLlenos = new ArrayList<>();
-
             int idMediaEnEdicion = (mediaEnEdicion != null) ? mediaEnEdicion.getId() : 0;
 
             for (String nombre : listaEncargados) {
@@ -477,29 +476,28 @@ public class VintageRecordsController {
                         setDisable(false);
                         setStyle("");
                     } else {
-                        setText(item);
                         boolean lleno = encargadosLlenos.contains(item);
+                        setText(lleno ? item + " (Carga máxima)" : item);
                         setDisable(lleno);
                         setStyle(lleno ? "-fx-text-fill: gray; -fx-opacity: 0.6;" : "");
                     }
                 }
             });
-
+            //setea el combobox en el encargado actual si esta editando, o en el primero disponible si no
             if (mediaEnEdicion != null && mediaEnEdicion.getEncargado() != null) {
                 cbEncargados.setValue(mediaEnEdicion.getEncargado().getNombreCompleto());
             } else {
-                // Selecciona el primer encargado que no esté lleno
                 String primerDisponible = listaEncargados.stream()
                         .filter(nombre -> !encargadosLlenos.contains(nombre))
                         .findFirst()
                         .orElse(null);
                 cbEncargados.setValue(primerDisponible);
             }
-
         } catch (PersistenciaException e) {
             mensaje(e.getMessage(), true);
         }
     }
+
 
 
 
